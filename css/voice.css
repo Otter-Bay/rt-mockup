@@ -783,6 +783,8 @@ html[data-view="desktop"] .ask .obscroll { padding: 20px 32px 32px; }
 .jsound .jbass.on { border-style: solid; background: #14222C; border-color: #14222C; color: #fff; }
 /* a picture being dragged over the otter or a card: the drop spot lights up (Ken, Nov 26) */
 .recallsvg .rdrop { filter: drop-shadow(0 0 5px #F1B92D) drop-shadow(0 0 2px #F1B92D); }
+.sthubsug.rdrop { border-color: #F1B92D; box-shadow: 0 0 0 3px rgba(241, 185, 45, .55), 0 4px 16px rgba(10, 30, 45, .12); }
+.sthubdrop { margin: 6px 0 0; text-align: center; }
 /* a symbol on each way to study (Ken, Nov 26) */
 .binstyle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .binstyle .binsi { flex-shrink: 0; }

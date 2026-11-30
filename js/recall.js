@@ -1743,7 +1743,8 @@
       ${ids.length ? `<p class="sthelp">Picked from the words on this topic. Tap one to use it. Your own picture sticks best.</p>
       <div class="sthubgrid" style="grid-template-columns:repeat(${cols},1fr)">${ids.map((id) => `<button type="button" data-act="sthubpick" data-s="${id}"><img src="${esc(artSrc(id))}" alt="" loading="lazy"><span>${esc(ART[id][1])}</span></button>`).join("")}</div>`
         : `<p class="sthelp">No close matches for this topic yet. Use your own picture: a photo, a drawing, or paste one.</p>`}
-      <div class="strow"><button type="button" data-act="sthubmine">📷 Use my own picture instead</button></div></div>`;
+      <div class="strow"><button type="button" data-act="sthubmine">📷 Use my own picture instead</button></div>
+      <p class="sthelp sthubdrop">Or drop your own picture anywhere in this box.</p></div>`;
   }
   function openReplace(sel, branch) {
     ST.map = "build"; ST.tool = "sticker"; ST.sel = sel;
@@ -1874,7 +1875,8 @@
       <button type="button" class="stprinttraybtn" data-act="stprinttray">Print pages</button>
       <p class="sthelp">Saved on this device as you go. Ask about this topic again and your page comes back.</p></div>`;
     h += memPanels(m);
-    if (ST.celebrate && !PG.song.asked) ST.songPop = true;
+    // No automatic "Want to make it a song?" pop-up (Ken, Nov 30): it interrupted right after the last picture went in, and jingles
+    // are paused until students ask for them (Nov 26). The optional "Make it a song" button under the page stays.
     if (ST.songPop) h += `<div class="stsongpop" role="dialog" aria-labelledby="stsongq"><p class="stsongq" id="stsongq">♪ Want to make it a song?</p>
       <p>${m.song.hasDefault ? `We wrote a starter jingle to <b>${esc(m.song.tuneName)}</b>, one line for each fact. Sing it, or change any words to make it yours.` : "Pick a tune you know and write one short line for each fact."} It's optional: your page is already done.</p>
       <div class="strow"><button type="button" class="stsongyes" data-act="stsongyes">Try it</button><button type="button" data-act="stsongno">Not now</button></div></div>`;
@@ -2239,15 +2241,28 @@
   };
   let LIT = null;
   const light = (el) => { if (LIT === el) return; if (LIT) LIT.classList.remove("rdrop"); LIT = el; if (el) el.classList.add("rdrop"); };
+  // The Suggestions box takes a dropped picture too, as the topic picture (Ken, Nov 30: he dropped one there and nothing happened).
+  const sugBox = (el) => el && el.closest && el.closest(".sthubsug");
+  const hubCap = () => { const h = document.querySelector("svg.recallsvg:not(.thumb) .rhubpic"); return h && h.dataset.cap != null ? Number(h.dataset.cap) : 0; };
+  const hasFiles = (e) => { const ty = e.dataTransfer && e.dataTransfer.types; return !!ty && Array.prototype.indexOf.call(ty, "Files") >= 0; };
   document.addEventListener("dragover", (e) => {
+    const sb = sugBox(e.target); if (sb) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; light(sb); return; }
     if (dropHost(e.target)) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; return; }
     const t = mapTarget(e.target); light(t);
     if (t) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; }
   });
   document.addEventListener("dragleave", (e) => { if (LIT && !(e.relatedTarget && LIT.contains(e.relatedTarget))) light(null); });
   document.addEventListener("drop", (e) => {
+    if (sugBox(e.target)) {
+      e.preventDefault(); light(null);
+      const img = droppedImage(e); if (!img) { ST.msg = "That didn't come through as a picture. Save it to your computer first, or copy it and paste with Ctrl+V."; render(); return; }
+      ST.style = "map"; ST.map = "build"; ST.replace = null; ST.slotDraw = null; ST.hubSug = false; ST.sel = hubCap(); ST.branch = null;
+      takeImage(img); return;
+    }
     if (dropHost(e.target)) { e.preventDefault(); const f = imageFromClipboard(e); if (f) takeImage(f); return; }
-    const t = mapTarget(e.target); light(null); if (!t) return;
+    const t = mapTarget(e.target); light(null);
+    // A file dropped anywhere else on a study sheet: don't let the browser open it in place of the app (Ken, Nov 30).
+    if (!t) { if (hasFiles(e) && document.querySelector(".stsheet")) { e.preventDefault(); ST.msg = "Drop the picture on the otter, a card's picture, or the Suggestions box."; render(); } return; }
     e.preventDefault();
     const img = droppedImage(e); if (!img) { ST.msg = "That didn't look like a picture. Try a photo or image file."; render(); return; }
     ST.style = "map"; ST.map = "build"; ST.replace = null; ST.slotDraw = null; ST.hubSug = false;
