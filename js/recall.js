@@ -13,7 +13,7 @@
 (function () {
   const W = window;
   const EXAM = W.EXAM || "RRT";
-  const APP = { RRT: "CRT/RRT Ready", SDS: "SDS Ready", RPSGT: "RPSGT Ready", CNA: "CNA Ready" }[EXAM] || "Otter Bay";
+  const APP = { RRT: "CRT/RRT Ready", SDS: "SDS Ready", RPSGT: "RPSGT Ready", CNA: "CNA Ready" }[EXAM] || "Otter Bay Labs";
   const BAY = { RRT: "#0A4A63", SDS: "#14193F", RPSGT: "#123B2E", CNA: "#5A2340" }[EXAM] || "#0A4A63";
   const TIDE = { RRT: "#2C9C97", SDS: "#5B6FC4", RPSGT: "#3F9A6E", CNA: "#C0607A" }[EXAM] || "#2C9C97";
   const ROOT = (() => { try { return ((document.querySelector('link[href*="voice.css"]') || {}).href || "").replace(/css\/voice\.css.*$/, ""); } catch (e) { return ""; } })();
@@ -1031,7 +1031,7 @@
     // header (measured first so the drawing area knows where to start)
     let hd = slot ? "" : `<image href="${LOGO}" x="${M}" y="16" width="26" height="26"/>`;
     if (!slot) {
-    hd += `<text x="${M + 32}" y="27" font-size="9" font-weight="700" fill="${BAY}">${esc(APP)} · Otter Bay</text><text x="${M + 32}" y="39" font-size="8.5" fill="#5A6670">Study sheet: recall map${practice ? " (practice)" : ""}</text>`;
+    hd += `<text x="${M + 32}" y="27" font-size="9" font-weight="700" fill="${BAY}">${esc(APP)} · Otter Bay Labs</text><text x="${M + 32}" y="39" font-size="8.5" fill="#5A6670">Study sheet: recall map${practice ? " (practice)" : ""}</text>`;
     hd += `<text x="${Wd - M}" y="27" text-anchor="end" font-size="8.5" fill="#5A6670">Name ${scr ? "______________" : "______________________"}</text><text x="${Wd - M}" y="40" text-anchor="end" font-size="8.5" fill="#5A6670">Date ____________</text>`;
     }
     let hy = slot ? 26 : 66;
@@ -1050,7 +1050,7 @@
     if (used.length && !slot) rows.push({ h: 16, key: true });
     const steps = "How to use: 1) Draw your own picture around each fact (odd or funny sticks best). 2) Later, print Practice and fill it in from memory. 3) Check it against Filled and add what you missed in another color.";
     const why = "Why it works: drawing and making your own notes, then recalling them, help memory (Wammes et al. 2016; Slamecka & Graf 1978; Roediger & Karpicke 2006).";
-    const src = "Source: " + (meta.src || "Otter Bay") + ". Written by Otter Bay in our own words. For learning only; follow your facility's protocols.";
+    const src = "Source: " + (meta.src || "Otter Bay Labs") + ". Written by Otter Bay Labs in our own words. For learning only; follow your facility's protocols.";
     const song = m.song && m.song.print && !opts.noSong ? songItems(m, practice) : null;
     if (song) { const cols = Wd >= 600 ? (Math.max(...song.map((t) => textW(t, 8.4))) < (FW - 28) / 3 ? 3 : 2) : 1, cw = (FW - (cols - 1) * 14) / cols, per = Math.ceil(song.length / cols);
       const colsL = Array.from({ length: cols }, (_, c) => song.slice(c * per, (c + 1) * per).map((t) => wrap(t, cw - 4, 8.4)));
@@ -1330,7 +1330,7 @@
     });
     const long = m.facts.length > 7 || plain(card.body).length > 1400;   // long cards: tighter print so it stays on one page
     return `<article class="tsheet${long ? " long" : ""}">
-      <header><img src="${LOGO}" alt="" width="26" height="26"><div><b>${esc(APP)} · Otter Bay</b><span>Study sheet${practice ? " (practice: fill in the blanks)" : ""}</span></div><p>Name ____________________<br>Date __________</p></header>
+      <header><img src="${LOGO}" alt="" width="26" height="26"><div><b>${esc(APP)} · Otter Bay Labs</b><span>Study sheet${practice ? " (practice: fill in the blanks)" : ""}</span></div><p>Name ____________________<br>Date __________</p></header>
       <h1>${esc(m.title)}</h1>${m.intro ? `<p class="ts-intro">${esc(m.intro)}</p>` : ""}
       ${m.answer && !practice ? `<p class="ts-ans"><b>You asked:</b> “${esc(m.q)}”<br><b>Answer:</b> ${esc(m.answer)}</p>` : ""}
       <div class="tbody">${body}</div>
@@ -1339,7 +1339,7 @@
       ${m.facts.some((f) => f.picMine) ? `<div class="ts-pics"><b>My pictures</b><ul>${m.facts.filter((f) => f.pic).map((f) => `<li><b>${esc(f.label)}:</b> ${esc(f.pic)}</li>`).join("")}</ul></div>` : ""}
       ${m.song && m.song.print ? `<div class="ts-song"><b>♪ ${m.song.lines.some((l) => l.mine) ? "My jingle" : "Our starter jingle"}</b> <span>(tune: ${esc(m.song.tuneName)})</span><ol>${songItems(m, practice).map((t) => `<li>${esc(t)}</li>`).join("")}</ol></div>` : ""}
       <div class="ts-mynotes"><b>My notes</b>${"<span></span>".repeat(long || (m.song && m.song.print) ? 2 : 5)}</div>
-      <footer>Source: ${esc(topicMeta(m).src || "Otter Bay")}. Written by Otter Bay in our own words. For learning only; follow your facility's protocols.</footer>
+      <footer>Source: ${esc(topicMeta(m).src || "Otter Bay Labs")}. Written by Otter Bay Labs in our own words. For learning only; follow your facility's protocols.</footer>
     </article>`;
   }
 

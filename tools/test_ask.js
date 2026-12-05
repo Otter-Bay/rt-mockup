@@ -297,7 +297,7 @@ function loadStudy(exam) {
   const retitled = Object.assign({}, ahi, { title: "Signs of Respiratory Distress", intro: "", facts: [{ label: "Signs of Respiratory Distress", details: [], sev: null, idea: { shape: "lungs" } }] });
   const rdSvg = SB.recallSvg(retitled, { landscape: true, print: true, noSong: true, noPics: true });
   const ahiSvg = SB.recallSvg(ahi, { landscape: true, print: true, noSong: true, noPics: true });
-  study("a retitled map does not keep another topic's footer", !/Apnea-hypopnea|American Academy of Sleep Medicine|Children use lower cutoffs/.test(rdSvg) && rdSvg.includes("Source: Otter Bay"), "leak in custom map footer");
+  study("a retitled map does not keep another topic's footer", !/Apnea-hypopnea|American Academy of Sleep Medicine|Children use lower cutoffs/.test(rdSvg) && rdSvg.includes("Source: Otter Bay Labs"), "leak in custom map footer");
   study("a topic's own footer still prints when the title matches", ahiSvg.includes("Apnea-hypopnea") && ahiSvg.includes("American Academy of Sleep Medicine"), "AHI footer missing");
 }
 

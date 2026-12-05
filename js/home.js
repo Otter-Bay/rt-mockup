@@ -26,7 +26,7 @@
   const TH = THEMES[window.EXAM || "RRT"];
   const PH = PHOTO[window.EXAM || "RRT"];
   const themeVars = () => `--bay:${TH.bay};--tide:${TH.tide};--buoy:${TH.accent};--glass:${TH.glass};--mid:${TH.mid};--low:${TH.low};--accentInk:${TH.accentInk}`;
-  const topbar = () => `<header class="obtop"><span class="wm">${TH.app}<small>by Otter Bay</small></span><button type="button" class="obgear" data-act="settings" aria-label="Settings">${ICON.gear}</button></header>`;
+  const topbar = () => `<header class="obtop"><span class="wm">${TH.app}<small>by Otter Bay Labs</small></span><button type="button" class="obgear" data-act="settings" aria-label="Settings">${ICON.gear}</button></header>`;
   const DAY = (d) => d.toISOString().slice(0, 10);
   const LOG = load("dayLog", {});                       // { "2026-10-25": answered count }
 
@@ -161,7 +161,7 @@
       ${topbar()}
       <div class="obscroll">
         <section class="obsec">
-          <h1 class="ph">The Otter Bay apps</h1>
+          <h1 class="ph">The Otter Bay Labs apps</h1>
           <p class="lede">Exam prep for the people who care for patients and keep them breathing and sleeping safely. Pick the app for the credential you're working toward.</p>
         </section>
         ${PRODUCTS.map((p) => `<article class="prod" style="--pc:${p.color}">

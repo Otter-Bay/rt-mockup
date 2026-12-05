@@ -99,8 +99,8 @@
     return `<article class="obaskcard">${window.OB_VET_ARCADE && window.OB_VET_ARCADE.flag ? window.OB_VET_ARCADE.flag(k) : ""}${scope}<h3>${s.title}</h3>${s.intro ? `<p class="asksub">${s.intro}</p>` : ""}
       <div class="sctwrap">${body}</div>${s.note ? `<p class="scnote">${s.note}</p>` : ""}
       <details class="obasksrc"><summary>Source</summary><dl>
-        <dt>Where it comes from</dt><dd>${s.src || "Otter Bay"}${links ? `<ul>${links}</ul>` : ""}</dd>
-        <dt>Written by</dt><dd>Otter Bay, in our own words</dd>
+        <dt>Where it comes from</dt><dd>${s.src || "Otter Bay Labs"}${links ? `<ul>${links}</ul>` : ""}</dd>
+        <dt>Written by</dt><dd>Otter Bay Labs, in our own words</dd>
         ${m.added ? `<dt>Added</dt><dd>${fmtDate(m.added)}${m.changed && m.changed !== m.added ? ` (last changed ${fmtDate(m.changed)})` : ""}</dd>` : ""}
         <dt>Review</dt><dd>${rev}</dd></dl></details></article>`;
   }

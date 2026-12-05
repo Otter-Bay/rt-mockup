@@ -452,8 +452,8 @@
     const links = (s.links || []).map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("");
     return `<details class="asksrc"><summary>${SRCICON}<span>Source</span></summary>
       <dl>
-        <dt>Where it comes from</dt><dd>${s.src || "Otter Bay"}${links ? `<ul>${links}</ul>` : ""}</dd>
-        <dt>Written by</dt><dd>Otter Bay, in our own words from the sources above</dd>
+        <dt>Where it comes from</dt><dd>${s.src || "Otter Bay Labs"}${links ? `<ul>${links}</ul>` : ""}</dd>
+        <dt>Written by</dt><dd>Otter Bay Labs, in our own words from the sources above</dd>
         ${m.added ? `<dt>Added</dt><dd>${fmtDate(m.added)}${m.changed && m.changed !== m.added ? ` <span class="asksrcsub">(last changed ${fmtDate(m.changed)})</span>` : ""}</dd>` : ""}
         <dt>Review</dt><dd>${rev}</dd>
       </dl>
