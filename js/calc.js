@@ -79,7 +79,18 @@ function calcDisplay() {
 }
 
 /* Ribbon button (app.js puts it at the top of the answer ribbon). */
+/* Test-day tools on each real exam (Ken, Dec 5, 2026; from the candidate handbooks, see hub strategy/exam-calculator-rules.md).
+   calc: the real test gives an on-screen calculator. Exam mode follows the real test: no on-screen calculator for CNA. */
+const TEST_DAY = {
+  RRT:   { calc: true,  note: "The NBRC exam has an on-screen calculator. You get one sheet of scratch paper at a time. Personal calculators aren't allowed." },
+  SDS:   { calc: true,  note: "The NBRC exam has an on-screen calculator. You get one sheet of scratch paper at a time. Personal calculators aren't allowed." },
+  RPSGT: { calc: true,  note: "The RPSGT exam has an on-screen calculator. You write on a dry-erase whiteboard; no paper or personal calculators." },
+  CNA:   { calc: false, note: "The California CNA test has no on-screen calculator. Headmaster sites hand you a basic calculator if you ask; Credentia doesn't list one. Exam mode leaves Calc off so you practice without it." },
+};
+function testDay() { return TEST_DAY[window.EXAM || "RRT"] || TEST_DAY.RRT; }
+function calcAllowed() { return window.VET_MODE || typeof S === "undefined" || S.mode !== "exam" || testDay().calc; }
 function calcButton() {
+  if (!calcAllowed()) return "";
   const on = CALC.open && CALC.qid === (typeof Q === "function" && Q() ? Q().id : null);
   return `<button type="button" class="calcbtn ${on ? "on" : ""}" data-calc="toggle" aria-pressed="${on}" aria-label="Calculator">${CALC_ICON}<span>Calc</span></button>`;
 }
@@ -87,7 +98,7 @@ function calcButton() {
 /* Floating calculator (app.js adds it at the end of render()). Closes on a new question, like the NBRC exam. */
 function calcPanel() {
   const q = typeof Q === "function" ? Q() : null;
-  if (!CALC.open || !q || CALC.qid !== q.id) { CALC.open = false; return ""; }
+  if (!CALC.open || !q || CALC.qid !== q.id || !calcAllowed()) { CALC.open = false; return ""; }
   const pos = (CALC.y === null ? "" : `top:${CALC.y}px;bottom:auto;`) + (CALC.x === null ? "" : `left:${CALC.x}px;`);
   return `<div class="calc" id="calc" role="dialog" aria-label="Calculator" style="${pos}">
     <div class="calchead" data-calc-drag title="Drag to move"><span class="calcgrip" aria-hidden="true"></span><div class="calcdisp" id="calcdisp">${calcDisplay()}</div><button type="button" class="calcx" data-calc="toggle" aria-label="Close calculator">${ICON.x}</button></div>

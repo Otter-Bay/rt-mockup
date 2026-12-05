@@ -152,7 +152,7 @@ function render() {
     h += `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="setT"><h2 id="setT">Settings</h2>
       <fieldset><legend>Practice mode</legend>
         <button type="button" class="reason" data-act="mode" data-m="study" aria-pressed="${S.mode === "study"}"><i aria-hidden="true"></i><span>Study mode<small>See the answer and rationale after each question.</small></span></button>
-        <button type="button" class="reason" data-act="mode" data-m="exam" aria-pressed="${S.mode === "exam"}"><i aria-hidden="true"></i><span>Exam mode<small>Timed. Answers and rationales appear only at the end, like the real test.</small></span></button>
+        <button type="button" class="reason" data-act="mode" data-m="exam" aria-pressed="${S.mode === "exam"}"><i aria-hidden="true"></i><span>Exam mode<small>Timed. Answers and rationales appear only at the end, like the real test.${typeof testDay === "function" ? "<br><b>On test day:</b> " + testDay().note : ""}</small></span></button>
         <button type="button" class="reason" data-act="mode" data-m="flash" aria-pressed="${S.mode === "flash"}"><i aria-hidden="true"></i><span>Flashcards<small>See only the question, think of the answer, then flip the card and rate yourself.</small></span></button>
       </fieldset>
       <label class="switch" for="reqOut"><input type="checkbox" id="reqOut" data-act="reqout" ${S.requireOut ? "checked" : ""}><span>Require ruling out before submitting<small>Final stays locked until you've ruled out the other three choices.</small></span></label>
