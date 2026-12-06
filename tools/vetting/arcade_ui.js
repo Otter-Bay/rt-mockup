@@ -11,7 +11,6 @@
     CNA: "https://otter-bay.github.io/rt-mockup/cna/", RRT: "https://otter-bay.github.io/rt-mockup/" }[EXAM] || "https://otter-bay.github.io/rt-mockup/";
   const APP_NAME = { SDS: "SDS Ready", RPSGT: "RPSGT Ready", CNA: "CNA Ready", RRT: "CRT/RRT Ready" }[EXAM] || "the app";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const strip = (s) => String(s || "").replace(/<[^>]+>/g, " ");
   const load = () => { try { return Object.assign({ cards: {}, streak: 0, lastDay: "", sound: true, badges: [], offset: 0 }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { cards: {}, streak: 0, lastDay: "", sound: true, badges: [], offset: 0 }; } };
   let B = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch (e) {} };
@@ -39,15 +38,9 @@
   function keysFor(q) {
     const out = [], seen = {};
     const add = (k) => { if (k && W.SCALES && W.SCALES[k] && !seen[k] && !/^s?abbr_/.test(k)) { seen[k] = 1; out.push(k); } };
+    // linked cards only (Ken, Dec 6): the old fallback guessed topics with Ask's keyword search when a question had no
+    // infoScales, and offered off-topic cards (even other fields' cards) on most questions. The apps never guessed (js/bin.js).
     (q && q.scales || []).forEach(add);
-    if (!out.length && q && typeof W.OB_ASK_MATCH === "function") {
-      const correct = q.opts && q.ans ? q.opts["ABCD".indexOf(q.ans)] : "";
-      [q.topic, (q.topic || "") + " " + strip(q.stem || ""), (q.topic || "") + " " + (correct || "")].forEach((t) => {
-        if (!String(t || "").trim()) return;
-        const r = W.OB_ASK_MATCH(t);
-        add(r && r.best); (r && r.others || []).forEach(add);
-      });
-    }
     return out.slice(0, 5);
   }
   // Add to Study List offers only topics that aren't on the list yet (Ken, Nov 26); saved ones are named in one quiet line
