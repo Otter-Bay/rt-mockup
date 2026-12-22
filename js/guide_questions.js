@@ -236,6 +236,26 @@ Hb is 6 and SpO2 is 99%. What’s the problem? | Low O2 content | Low PaO2 | Hig
 What multiplies PaO2 in the formula? | 0.003 | 0.03 | 0.3 | 1.34
 What multiplies hemoglobin in the formula? | 1.34 | 0.003 | 0.8 | 2.3
 Which test measures CO on hemoglobin? | CO-oximetry | Finger pulse oximetry | PaO2 | Peak flow`,
+aa: `Room air at sea level, PaCO2 40. What’s the PAO2? | 100 | 60 | 150 | 190 | 0.21 × 713 − 40 ÷ 0.8 = about 100.
+PAO2 is 100 and PaO2 is 55. What’s the gradient? | 45 | 35 | 55 | 155 | 100 − 55 = 45.
+What gradient is about normal at age 40? | 14 | 4 | 28 | 40 | 40 ÷ 4 + 4 = 14.
+Low PaO2 with a normal gradient. Which cause fits? | Hypoventilation | Pneumonia | Pulmonary embolism | ARDS
+Low PaO2 with a wide gradient. Which cause fits? | V/Q mismatch | Opioid overdose | High altitude | Weak breathing muscles
+PaO2 stays at 58 on 100% O2. What is it? | Shunt | Hypoventilation | High altitude | Anemia
+What does the capital A stand for? | Alveolar | Arterial | Average | Atmospheric
+FIO2 is 0.40, PaCO2 is 40, sea level. What’s the PAO2? | 235 | 100 | 185 | 285 | 0.40 × 713 − 40 ÷ 0.8 = about 235.`,
+cpr: `How fast should you compress an adult, child or infant? | 100 to 120 a minute | 60 to 80 a minute | 80 to 100 a minute | 140 to 160 a minute
+How deep are adult compressions? | At least 2 inches, not over 2.4 | About 1 inch | About 1.5 inches | At least 3 inches
+Two rescuers, an 8-month-old, no pulse. What ratio? | 15 to 2 | 30 to 2 | 3 to 1 | 5 to 1
+Two rescuers, a 50-year-old, no pulse. What ratio? | 30 to 2 | 15 to 2 | 3 to 1 | 15 to 1
+What’s the ratio for a newborn at birth? | 3 to 1 | 30 to 2 | 15 to 2 | 5 to 1
+Which hand position is no longer recommended for an infant? | 2 fingers on the breastbone | 2 thumbs, hands around the chest | Heel of 1 hand | None, all are fine | Changed in October 2025. Two fingers don’t press deep enough.
+An adult has a pulse but isn’t breathing. How often do you give a breath? | Every 6 seconds | Every 2 seconds | Every 10 seconds | Every 15 seconds
+A child has a pulse of 90 but isn’t breathing. How often do you give a breath? | Every 2 to 3 seconds | Every 6 seconds | Every 8 seconds | Every 10 seconds
+An awake adult is choking and can’t speak. What comes first? | 5 back blows | 5 abdominal thrusts | A finger sweep | 2 breaths | Then 5 abdominal thrusts. Keep switching.
+A 6-month-old is choking and can’t cry. What do you do? | 5 back blows, then 5 chest thrusts | 5 abdominal thrusts | A blind finger sweep | 5 back blows, then 5 abdominal thrusts | Abdominal thrusts can injure an infant.
+How long can a pulse check take? | 10 seconds at most | 20 seconds | 30 seconds | 1 minute
+An infant’s pulse is 50 with poor perfusion, even with good breaths. What now? | Start CPR | Keep giving breaths only | Recheck in 5 minutes | Give abdominal thrusts`,
 // ===== Sleep =====
 staging: `Slow waves fill 30% of the epoch. Which stage? | N3 | N1 | N2 | R
 Low chin tone, rapid eye movements, low-amplitude mixed EEG. Which stage? | R | W | N1 | N3

@@ -96,6 +96,28 @@ window.SCALES = {
       ["CO-oximeter", "Measured O2Hb, COHb, MetHb and total hemoglobin", "Very little"]]),
     note: "Raising PaO2 from 100 to 500 adds only about 1.2 mL/dL. O2 delivery = cardiac output × CaO2 × 10.",
     src: "StatPearls, Physiology, Oxygen Transport (NBK538336); MSD Manual, Carbon Monoxide Poisoning" },
+  aa: { title: "A-a gradient", intro: "How much oxygen pressure is lost between the air sac (A) and the arterial blood (a).",
+    body: T(["Step", "Formula"], [
+      ["1. Oxygen in the air sac", "PAO2 = FIO2 × (PB − 47) − PaCO2 ÷ 0.8; PB is 760 at sea level"],
+      ["2. Take away the oxygen in the blood", "A-a gradient = PAO2 − PaO2"],
+      ["3. Compare with normal for age", "Age ÷ 4 + 4, on room air only"]]) +
+      T(["Finding", "What it means", "Causes"], [
+      ["Low PaO2, normal gradient", "The lung works; the air sac is short of oxygen", "Hypoventilation, high altitude"],
+      ["Low PaO2, wide gradient", "Oxygen isn't crossing into the blood well", "V/Q mismatch, shunt, diffusion problem"],
+      ["PaO2 barely rises on 100% O2", "Blood is passing without touching air", "Shunt, such as ARDS or atelectasis"]]),
+    note: "Big A is alveolar, small a is arterial. On extra oxygen the normal gradient grows about 5 to 7 for each 10% rise in FIO2. Some books use (age + 10) ÷ 4.",
+    src: "StatPearls, Alveolar-Arterial Gradient and Alveolar Gas Equation; LITFL, A-a Gradient" },
+  cpr: { title: "Basic CPR for every age", field: "all", intro: "Check breathing and pulse together, 10 seconds at most. No pulse, or not sure: start compressions.",
+    body: T(["", "Adult", "Child, 1 to puberty", "Infant, under 1", "Newborn at birth"], [
+      ["Hands", "2 hands, lower half of the breastbone", "1 or 2 hands, lower half of the breastbone", "2 thumbs with hands around the chest, or heel of 1 hand, just below the nipple line", "2 thumbs with hands around the chest"],
+      ["Depth", "At least 2 in (5 cm), not over 2.4 in", "One-third of the chest, about 2 in (5 cm)", "One-third of the chest, about 1.5 in (4 cm)", "One-third of the chest"],
+      ["Rate", "100 to 120/min", "100 to 120/min", "100 to 120/min", "90 compressions and 30 breaths/min"],
+      ["1 rescuer", "30 to 2", "30 to 2", "30 to 2", "3 to 1"],
+      ["2 rescuers", "30 to 2", "15 to 2", "15 to 2", "3 to 1"],
+      ["Pulse, but not breathing", "1 breath every 6 seconds", "1 breath every 2 to 3 seconds", "1 breath every 2 to 3 seconds", "30 to 60 breaths/min"],
+      ["Choking, awake", "5 back blows, then 5 abdominal thrusts", "5 back blows, then 5 abdominal thrusts", "5 back blows, then 5 chest thrusts", ""]]),
+    note: "Use the AED as soon as it arrives. Under age 8, use child pads if you have them. In a child or infant, a pulse under 60 with poor perfusion means start CPR. Follow your own CPR training and workplace policy.",
+    src: "American Heart Association Guidelines for CPR and ECC, October 2025" },
   o2dev: { title: "O2 delivery devices", intro: "Typical flows and approximate FIO2. Low-flow devices give a variable FIO2 that depends on the patient's breathing pattern.",
     body: T(["Device", "Flow", "Approximate FIO2"], [
       ["Nasal cannula", "1 to 6 L/min", "24% to 44% (about +4% per L/min)"],

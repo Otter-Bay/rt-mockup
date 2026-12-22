@@ -15,12 +15,14 @@
     springfalls: { name: "Spring Falls", glass: "#E3F2EA", bay: "#0F5A5C", top: 190, star: [1452, 256, 20], lights: [[402, 722, 22], [526, 606, 22], [644, 490, 22], [762, 418, 21], [896, 390, 21], [930, 572, 24], [1056, 522, 24], [1178, 450, 23], [1306, 420, 22], [1418, 366, 20]] },
     crimsonfleet: { name: "Crimson Fleet", glass: "#FBEAE8", bay: "#4A0F20", top: 0, star: [1276, 46, 18], lights: [[224, 586, 30], [426, 556, 27], [598, 532, 26], [754, 510, 24], [896, 492, 22], [1024, 474, 20], [1136, 458, 19], [1240, 442, 17]] },
     signalpoint: { name: "Signal Point", glass: "#ECEFF4", bay: "#22324A", top: 30, star: [1368, 122, 16], lights: [[386, 392, 27], [580, 352, 24], [736, 322, 21], [864, 304, 18], [968, 290, 16], [1058, 276, 14], [1136, 266, 13], [1202, 260, 12], [1262, 254, 11]] },
+    goldencrossing: { name: "Golden Crossing", glass: "#FBF1E0", bay: "#4A2C10", top: 40, star: [1311, 92, 16], lights: [[322, 534, 26], [515, 458, 23], [664, 407, 20], [802, 354, 18], [917, 312, 17], [1021, 281, 15], [1129, 249, 14], [1210, 228, 13]] },
+    lifeline: { name: "Lifeline Beach", glass: "#FDEBE2", bay: "#7A2A20", top: 70, star: [1504, 137, 20], lights: [[321, 571, 40], [639, 477, 34], [866, 410, 28], [1026, 357, 24], [1156, 318, 21], [1224, 282, 19], [1279, 249, 17], [1330, 216, 15], [1376, 192, 14]] },
     lamplight: { name: "Lamplight Path", glass: "#EFF4E8", bay: "#2F5233", top: 70, star: [1133, 283, 14], lights: [[238, 462, 30], [566, 417, 23], [714, 395, 19], [849, 379, 17], [909, 365, 15], [1128, 364, 15], [1196, 392, 19]] },
   };
   const TOPIC = {};
   Object.entries({
-    firstlight: "apgar nrp ls", bloodgas: "abg abbr_gas", crimsonfleet: "cao2 oxy dyshb", springfalls: "o2dev cylinder hfnc", windward: "ventmodes ventcalc weaning ardsnet berlin abbr_vent abbr_mode",
-    narrows: "gold naepp actionplan croup cf pft gaslaws borg abbr_pft abbr_rx", signalpoint: "gcs rass acls start ecg mallampati airwaysize airwaycare spaulding precautions abbr_dx abbr_equip abbr_care abbr_donotuse",
+    firstlight: "apgar nrp ls", bloodgas: "abg abbr_gas", crimsonfleet: "cao2 dyshb", goldencrossing: "aa oxy", lifeline: "cpr acls start", springfalls: "o2dev cylinder hfnc", windward: "ventmodes ventcalc weaning ardsnet berlin abbr_vent abbr_mode",
+    narrows: "gold naepp actionplan croup cf pft gaslaws borg abbr_pft abbr_rx", signalpoint: "gcs rass ecg mallampati airwaysize airwaycare spaulding precautions abbr_dx abbr_equip abbr_care abbr_donotuse",
     shallows: "ahi hypopnea resp_adult peds_resp hsat stopbang", nighttide: "staging arousal plm cardiac stats latency tech ess circadian mslt electrodes infant artifacts",
   }).forEach(([w, ks]) => ks.split(" ").forEach((k) => { TOPIC[k] = w; }));
   // CPAP and bilevel topics share the canal in every app
