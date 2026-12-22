@@ -29,12 +29,14 @@
   const keep = () => { const y = (document.querySelector(".binscroll") || {}).scrollTop || 0; requestAnimationFrame(() => { const el = document.querySelector(".binscroll"); if (el) el.scrollTop = y; }); };
   const open = (k) => { if (!has(k)) return false; if (S.page !== "guide") FROM = S.page === "guides" ? "guides" : S.page || "home"; G = deal(k); MEM = false; SHOWN = {}; S.scale = null; S.page = "guide"; top("sgTop"); };
 
+  // team color rule (hub: how-to/study-guide-colors.md): adult deep teal, child sea-glass, infant shell pink, newborn dusty rose
+  const age = (t) => { const m = /^(adult|child|infant|newborn)\b(?! and)/i.exec(plain(t)); return m ? `<span class="sgage ${m[1].toLowerCase()}">${t}</span>` : t; };
   function facts(k) {
     let n = 0;
     return tables(W.SCALES[k].body).map((t) => { const only = t.rows.every((r) => r.slice(1).every((c) => !plain(c)));
       const head = t.heads.map(plain), wide = head.length > 2;
-      return `<section class="sgset">${head[0] && !only ? `<h3>${head[0]}${wide ? "" : head[1] ? ": " + head[1].toLowerCase().replace(/^(fio2|peep|rem|abg)/, (m) => m.toUpperCase()) : ""}</h3>` : only && head[0] ? `<h3>${head[0]}</h3>` : ""}<div class="sgcards${wide ? " wide" : ""}">${t.rows.map((r) => `<div class="sgcard"><b>${r[0]}</b>${r.slice(1).map((c, i) => { if (!plain(c)) return ""; const id = n++; const hid = MEM && !SHOWN[id];
-        return `<p>${wide && head[i + 1] ? `<small>${head[i + 1]}</small>` : ""}${hid ? `<button type="button" class="sghid" data-act="sgshow" data-i="${id}" aria-label="Hidden. Show"></button>` : `<span>${c}</span>`}</p>`; }).join("")}</div>`).join("")}</div></section>`; }).join("");
+      return `<section class="sgset">${head[0] && !only ? `<h3>${head[0]}${wide ? "" : head[1] ? ": " + head[1].toLowerCase().replace(/^(fio2|peep|rem|abg)/, (m) => m.toUpperCase()) : ""}</h3>` : only && head[0] ? `<h3>${head[0]}</h3>` : ""}<div class="sgcards${wide ? " wide" : ""}">${t.rows.map((r) => `<div class="sgcard"><b>${age(r[0])}</b>${r.slice(1).map((c, i) => { if (!plain(c)) return ""; const id = n++; const hid = MEM && !SHOWN[id];
+        return `<p>${wide && head[i + 1] ? `<small>${age(head[i + 1])}</small>` : ""}${hid ? `<button type="button" class="sghid" data-act="sgshow" data-i="${id}" aria-label="Hidden. Show"></button>` : `<span>${c}</span>`}</p>`; }).join("")}</div>`).join("")}</div></section>`; }).join("");
   }
   function quiz() {
     const g = G, w = WO.of(g.k), right = g.L.filter(Boolean).length;
@@ -88,6 +90,7 @@
 .sgset { display: grid; gap: 10px; } .sgcards { display: grid; gap: 8px; } .sgcard { background: #fff; border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; }
 .sgcard > b { font-size: 17px; line-height: 1.25; color: var(--bay); } .sgcard p { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; } .sgcard small { display: block; font-size: 14px; font-weight: 400; color: #4F6B75; }
 .sghid { display: block; width: 100%; min-height: 44px; border: 2px dashed #8fa9b3; border-radius: 10px; background: #eef4f6; cursor: pointer; } .sghid::after { content: "Tap to check"; color: #3f5b66; font: 600 14px var(--font); }
+.sgage { display: inline-block; border-radius: 8px; padding: 2px 10px; font-weight: 700; } .sgage.adult { background: #094A61; color: #fff; } .sgage.child { background: #A9DCD8; color: #094A61; } .sgage.infant { background: #E3BFBA; color: #093D50; } .sgage.newborn { background: #8A4B55; color: #fff; }
 .sgnote { margin: 0; background: #fff; border-radius: 14px; padding: 12px 14px; font-size: 16px; line-height: 1.45; border-top: 4px solid #dca83e; }
 .sgquiz { background: var(--bay); border-radius: 18px; padding: 18px 16px; display: grid; gap: 12px; } .sgquiz h2, .sgquiz .ghelp, .sgquiz > p { color: #fff; margin: 0; } .sgquiz h2 { scroll-margin-top: 14px; } .sgq { font-size: 19px; line-height: 1.35; font-weight: 700; }
 .sgquiz .gopt:not(.right):not(.wrong):disabled { opacity: .82; } .sglamps { display: flex; gap: 7px; } .sglamps b { width: 27px; height: 27px; border-radius: 50%; border: 2px solid #ffffff99; color: #fff; display: grid; place-items: center; font-size: 14px; line-height: 1; } .sglamps .at { border-color: #ffd873; } .sglamps .on { background: #ffd873; border-color: #ffd873; color: #3a2100; box-shadow: 0 0 10px 3px #ffb84a; }
