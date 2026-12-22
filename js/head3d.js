@@ -10,7 +10,7 @@
   const CUBE = '<svg class="binsi" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>';
   const has = (k) => k === KEY;
   const btn = (k, cls) => has(k) ? `<button type="button" class="${cls || "h3btn"}" data-act="openhead3d">${CUBE}<span>${cls ? "3D head" : "See it in 3D: measure the head"}</span></button>` : "";
-  const way = () => `<button type="button" class="way h3way" data-act="openhead3d"><img src="${ROOT}head3d/thumb.jpg" alt="" width="96" height="84"><span class="arctext"><b>Measure the head in 3D</b><span>Pull the tape, mark it, place the leads</span></span></button>`;
+  const way = () => `<button type="button" class="way h3way" data-act="openhead3d"><img src="${ROOT}head3d/thumb.jpg" alt="" width="96" height="84"><span class="arctext"><b>Measure the head in 3D</b><span>Your own tape, red pencil and leads</span></span></button>`;
   const page = () => `<div class="h3page"><header class="h3top"><button type="button" data-act="closehead3d">‹ Back</button><h1>Measure the head in 3D</h1><span class="draft">Draft</span></header>
     <iframe title="Head measuring in 3D" src="${ROOT}head3d/index.html?app=${W.EXAM}&amp;v=${V}"></iframe></div>`;
   const pos = () => ["content", ".obscroll", ".asksheet", ".askbody"].map((s) => [s, (s[0] === "." ? document.querySelector(s) : document.getElementById(s))]).filter((x) => x[1]).map(([s, e]) => [s, e.scrollTop]);
