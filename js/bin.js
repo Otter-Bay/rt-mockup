@@ -686,7 +686,7 @@
     return `<li class="bincard${focused ? " focus" : ""}${fresh ? " fresh" : ""}" data-k="${k}"><div class="binhead"><b>${esc(W.SCALES[k].title)}</b>${fresh ? '<em class="freshtag">Just added</em>' : ""}
         <small>${lastIcon}${esc(lastLab)}${where ? " · " + esc(where) : ""}${focused ? ' <em class="focustag">Your focus</em>' : ""}</small></div>
         <div class="binstyles" role="group" aria-label="How to study ${esc(W.SCALES[k].title)}">${STYLES.map(([id, lab]) =>
-          `<button type="button" class="binstyle${last === id ? " on" : ""}" data-act="binstyle" data-k="${k}" data-s="${id}" aria-pressed="${last === id}">${STYLE_ICON[id] || ""}<span>${esc(lab)}</span></button>`).join("")}</div></li>`;
+          `<button type="button" class="binstyle${last === id ? " on" : ""}" data-act="binstyle" data-k="${k}" data-s="${id}" aria-pressed="${last === id}">${STYLE_ICON[id] || ""}<span>${esc(lab)}</span></button>`).join("")}${W.OB_HEAD3D ? W.OB_HEAD3D.btn(k, "binstyle") : ""}</div></li>`;
   }
   function binView() {
     ensureTags();

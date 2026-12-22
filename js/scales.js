@@ -333,7 +333,7 @@ function scaleSheet() {
   const s = SCALES[S.scale]; if (!s) return "";
   return `<div class="scrim"><div class="dialog scaledlg" role="dialog" aria-modal="true" aria-labelledby="scT">
     <div class="schead"><h2 id="scT">${s.title}</h2><button type="button" class="vb" data-act="scaleclose" aria-label="Close">${ICON.x}</button></div>
-    <p class="sub">${s.intro}</p><div class="sctwrap">${s.body}</div>
+    <p class="sub">${s.intro}</p>${window.OB_HEAD3D ? OB_HEAD3D.btn(S.scale) : ""}<div class="sctwrap">${s.body}</div>
     ${s.note ? `<p class="scnote">${s.note}</p>` : ""}<p class="scsrc">Source: ${s.src}</p>
     <button type="button" class="btn" data-act="scaleclose" style="width:100%">Back to questions</button></div></div>`;
 }

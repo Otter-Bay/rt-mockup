@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Head measuring in 3D</title>
+<meta name="claude:search" content="An interactive 3D head that shows how a sleep technologist measures for 10-20 electrode placement. Step through a tape measure, red wax pencil marks and gold cup electrodes, change the head size to see the math, then practice finding each site. Also known as a 10-20 system trainer or lead placement model.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#0b2a33);--ink:light-dark(#12313a,#f3efe4);--soft:light-dark(#4c666d,#b3c6c9);--line:light-dark(#d9dfdc,#28505b);--red:light-dark(#b8261f,#ff8a7a);--tape:#ffd83d;--field:#12414d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;padding:6px 14px}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><script>{const a=new URLSearchParams(location.search).get('app'),d=document.documentElement,c={SDS:'#14193F',RPSGT:'#123B2E'}[a];if(c){d.dataset.app=a;d.dataset.theme='light';d.style.setProperty('--field',c);d.style.setProperty('--ink',c)}}</script>
+<style>
+[data-app] body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}[data-app] h1{display:none}[data-app] h2{font-family:Fredoka,system-ui,sans-serif;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:100vh}
+#stage{position:sticky;top:0;height:100vh;height:100svh;background:var(--field);overflow:hidden;color:#fff}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#tags span{position:absolute;left:0;top:0;padding:1px 8px;border-radius:7px;background:#fff;color:#12313a;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}
+#tags span.lm{background:#12414d;color:#fff;border:1px solid #fff}
+#views{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px;padding:0 8px}
+#views button{background:#0008;border-color:#ffffff40;padding:6px 12px;color:#fff}
+#load{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#panel{padding:24px 24px 32px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:18px;margin:0;font-weight:600;color:var(--soft)}h2{font-size:34px;line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}#modes [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#dots{display:flex;gap:5px}#dots button{flex:1;min-height:44px;padding:0;border:0;background:none;display:grid;align-items:center}#dots i{height:8px;border-radius:4px;background:var(--line)}#dots .on i{background:var(--red)}
+#keys{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:18px}#keys li::before{content:"+";color:var(--red);font-weight:800;margin-right:9px}
+#math{display:grid;gap:8px}#math button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;gap:12px;padding:9px 14px;background:var(--tape);color:#1d1a08;border:0}
+#math b{font-size:24px;font-weight:800;line-height:1.1}#math small{font-size:15px;display:block}
+#math.two{grid-template-columns:1fr 1fr}#math.two b{font-size:20px}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:8px}.main{background:var(--red);color:light-dark(#fff,#2a0905);border:0;font-weight:800}
+.go button:disabled{opacity:.35;cursor:default}
+label{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:14px}output{font-weight:800}input[type=range]{width:100%;height:32px;accent-color:var(--red)}
+#panel p{margin:0;color:var(--soft);font-size:15px}#ask{font-size:20px;color:var(--ink)!important}#res{min-height:3em;font-size:18px!important;color:var(--ink)!important}
+details{border-top:1px solid var(--line);padding-top:8px;font-size:15px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}summary::before{content:"+";margin-right:8px;font-weight:800}details[open] summary::before{content:"–"}details ul{margin:0;padding-left:20px;color:var(--soft)}
+@media(max-width:860px){main{display:block}#stage{height:54vh;height:54svh;z-index:1}#panel{padding:16px}h2{font-size:30px}#views button{padding:4px 10px;font-size:14px}}
+</style>
+<main><div id="stage"><div id="load">Loading the 3D head…</div><div id="tags"></div><div id="views"></div></div>
+<section id="panel"><h1>Head measuring in 3D: the 10-20 system</h1>
+<div id="modes"><button id="mL" aria-pressed="true">Learn</button><button id="mP" aria-pressed="false">Find it</button></div>
+<div id="learn" style="display:grid;gap:16px"><div id="dots" aria-label="Steps"></div><h2 id="tt"></h2><ul id="keys"></ul><div id="math"></div>
+<div class="go"><button id="back">Back</button><button id="next" class="main">Next</button></div>
+<label for="size" id="sz"><span>Head size, nasion to inion: <output id="so"></output></span><input id="size" type="range" min="30" max="42" step="0.5" value="36"></label></div>
+<div id="prac" style="display:grid;gap:16px" hidden><h2 id="ask2"></h2><p id="ask">Turn the head. Tap the spot.</p><p id="res" aria-live="polite"></p><div class="go"><button id="again">Start over</button><button id="nq" class="main" disabled>Next site</button></div></div>
+<p id="rev"><b>Draft.</b> Waiting for review by an RPSGT.</p><details><summary>Sources and notes</summary><ul>
+<li>Order and percentages: <a href="https://sleepdata.org/datasets/chat/pages/manuals/polysomnography-reading-center/6-05-09-electrode-placement-measurement.md" target="_blank" rel="noopener">CHAT study polysomnography manual</a>.</li>
+<li>Recommended set: <a href="https://www.aastweb.org/Portals/0/Docs/Resources/Guidelines/AAST%20PSG%20Guideline%20Final.pdf" target="_blank" rel="noopener">AAST guideline</a>.</li>
+<li>Eye and chin leads: AASM Scoring Manual v3, in our own words, as on the Electrode and sensor placement card. Some references place the eye leads differently.</li>
+<li>T3 and T4 are also called T7 and T8.</li>
+<li>Landmarks were set by eye on a computer model. Other lengths scale with the slider; a real head has its own.</li>
+<li>For learning only: follow your facility’s protocols.</li></ul></details>
+</section></main>
+<script src="three.min.js"></script>
+<script src="head-data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),H=window.HEAD,V=(a)=>new THREE.Vector3(...a),stage=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R={A:1,B:H.len.B/H.len.A,C:H.len.C/H.len.A,D:H.len.D/H.len.A,F:H.len.D/H.len.A/2};let size=36,step=0,mode='learn';
+const cm=x=>x.toFixed(1)+' cm',len=k=>Math.round(size*R[k]*10)/10;
+// view: [turn, tilt] in degrees; 0 = front, 90 = patient's left
+const S=[
+{t:'Find four landmarks',k:['Nasion: dip between the eyes','Inion: bump at the back','Preauricular: dent in front of each ear'],v:[52,8],m:[['Nasion','Front','Nasion'],['Inion','Back','Inion'],['LPA','Left ear','Preauricular'],['RPA','Right ear','Preauricular']],lm:1},
+{t:'Front to back',k:['Tape: nasion to inion','Over the crown, on the midline','One line each: Cz, Fpz, Oz'],v:[62,34],p:'A',m:[['Cz','A',.5],['Fpz','A',.1,'up from nasion'],['Oz','A',.1,'up from inion']],lm:1},
+{t:'Ear to ear',k:['Tape: left ear to right ear','Through the Cz line','Lines cross = true Cz'],v:[142,42],p:'B',m:[['Cz','B',.5],['C3','B',.2,'left of Cz'],['C4','B',.2,'right of Cz'],['T3','B',.1,'above ear'],['T4','B',.1,'above ear']],lm:1},
+{t:'Around the head',k:['Tape: Fpz, T3, Oz, T4, back to Fpz','Level, above the ears','5% each side of Fpz and Oz'],v:[38,14],p:'C',m:[['Fp1','C',.05,'left of Fpz'],['Fp2','C',.05,'right of Fpz'],['O1','C',.05,'left of Oz'],['O2','C',.05,'right of Oz']]},
+{t:'Cross C3 and C4',k:['Tape: Fp1 to O1','Halfway crosses the C3 line','Same on the right: Fp2 to O2, C4'],v:[72,30],p:'D',m:[['C3','D',.5,'from Fp1'],['C4','D',.5,'from Fp2']]},
+{t:'Split for F3 and F4',k:['Tape: Fp1 to C3','Halfway = F3','Same on the right: Fp2 to C4, F4'],v:[42,32],p:'F',m:[['F3','F',.5,'from Fp1'],['F4','F',.5,'from Fp2']]},
+{t:'Ears, eyes and chin',k:['No percentages here','Chin: 1 cm above jaw edge','Under: 2 cm below, 2 cm each side','Odd = left, even = right'],v:[24,2],m:[['M1','Left mastoid','Bone behind ear'],['M2','Right mastoid','Bone behind ear'],['E1','Left eye corner','1 cm out, 1 cm down'],['E2','Right eye corner','1 cm out, 1 cm up'],['Chin','Chin','1 above jaw edge, 2 below']]},
+{t:'Gold cups on',k:['Recommended: F4-M1, C4-M1, O2-M1','Backup: F3-M2, C3-M2, O1-M2','Eyes: E1-M2, E2-M2','Common: Fpz ground, Cz reference'],v:[40,20],m:[],cups:1}];
+// mark = site, step its first line appears, path for that line, step the crossing line appears, path
+const MK=[['Cz',1,'A',2,'B'],['Fpz',1,'A',3,'C'],['Oz',1,'A',3,'C'],['C3',2,'B',4,'D'],['C4',2,'B',4,'D'],['T3',2,'B',3,'C'],['T4',2,'B',3,'C'],['Fp1',3,'C',4,'D'],['Fp2',3,'C',4,'D'],['O1',3,'C',4,'D'],['O2',3,'C',4,'D'],['F3',5,'D',5],['F4',5,'D',5],['M1',6,'',6],['M2',6,'',6],['E1',6,'',6],['E2',6,'',6],['Chin',6,'',6],['ChL',6,'',6],['ChR',6,'',6]];
+const NAME={LPA:'Preauricular',RPA:'Preauricular'},LM=['Nasion','Inion','LPA','RPA'];
+let re;try{re=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('load').textContent='This browser can’t show 3D. The steps still work.'}
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,5,300);
+sc.add(new THREE.HemisphereLight(0xfff6ec,0x5a4a48,.62));const key=new THREE.DirectionalLight(0xffffff,.55);cam.add(key);key.position.set(-22,26,12);const rim=new THREE.DirectionalLight(0x9fd8e6,.35);cam.add(rim);rim.position.set(40,10,-40);sc.add(cam);
+const buf=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
+const mesh=(v,f,w,c,g=.5)=>{const q=new Int16Array(buf(v)),p=new Float32Array(q.length);for(let i=0;i<q.length;i++)p[i]=q[i]/1500;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(p,3));G.setIndex(new THREE.BufferAttribute(w?new Uint32Array(buf(f)):new Uint16Array(buf(f)),1));G.computeVertexNormals();const m=new THREE.Mesh(G,new THREE.MeshStandardMaterial({color:c,roughness:g,side:2}));sc.add(m);return m};
+const head=mesh(H.v,H.f,H.w,0xd9b094,.72);mesh(H.ev,H.ef,0,0xf0e2d4,.35);
+{const n=H.cap.length/3,p=[...H.cap,0,H.cap[1],0],ix=[];for(let i=0;i<n;i++)ix.push(n,i,(i+1)%n);const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setIndex(ix);G.computeVertexNormals();sc.add(new THREE.Mesh(G,new THREE.MeshStandardMaterial({color:0x7d5f50,side:2})))}
+const pos=k=>V(H.site[k][0]),nor=k=>V(H.site[k][1]);
+// tape
+const P={};for(const k in H.paths){const[a,b]=H.paths[k],n=a.length/3;P[k]={p:[],n:[]};for(let i=0;i<n;i++){P[k].p.push(V(a.slice(i*3,i*3+3)));P[k].n.push(V(b.slice(i*3,i*3+3)))}}
+const flip=o=>({p:o.p.map(v=>new THREE.Vector3(-v.x,v.y,v.z)),n:o.n.map(v=>new THREE.Vector3(-v.x,v.y,v.z))});
+const tanAt=(k,site)=>{const o=pos(site),right=o.x<0&&k=='D',q=right?flip(P.D):P[k];let j=0,b=1e9;q.p.forEach((v,i)=>{const d=v.distanceTo(o);if(d<b){b=d;j=i}});return q.p[Math.min(j+1,q.p.length-1)].clone().sub(q.p[Math.max(j-1,0)]).normalize()};
+let tape=[];
+const ribbon=(o,L)=>{const n=o.p.length,ps=[],uv=[],ix=[];for(let i=0;i<n;i++){const t=o.p[Math.min(i+1,n-1)].clone().sub(o.p[Math.max(i-1,0)]).normalize(),up=o.n[i].clone().cross(t).normalize(),nn=t.clone().cross(up);if(nn.dot(o.n[i])<0)nn.negate();const c=o.p[i].clone().addScaledVector(nn,.17);for(const s of[-1,1]){const q=c.clone().addScaledVector(up,s*.62);ps.push(q.x,q.y,q.z);uv.push(i/(n-1),(s+1)/2)}if(i<n-1){const a=i*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}}
+const c=document.createElement('canvas'),k=Math.min(48,4000/L);c.width=Math.round(L*k);c.height=60;const x=c.getContext('2d');x.fillStyle='#ffd83d';x.fillRect(0,0,c.width,60);x.fillStyle='#1d1a08';x.font='800 25px Figtree,sans-serif';x.textAlign='center';for(let i=0;i<=L*2;i++){const w=i%2==0;x.fillRect(i/2*k-1,0,w?3:2,w?20:11);if(w&&i)x.fillText(i/2,i/2*k,50)}
+const T=new THREE.CanvasTexture(c);T.generateMipmaps=false;T.minFilter=THREE.LinearFilter;if(re)T.anisotropy=re.capabilities.getMaxAnisotropy();
+const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);const m=new THREE.Mesh(G,new THREE.MeshBasicMaterial({map:T,side:2}));m.userData.n=ix.length;sc.add(m);return m};
+// wax pencil marks
+const red=new THREE.MeshBasicMaterial({color:0xc4201a,side:2}),marks=[];
+const stroke=(k,dir)=>{const n=nor(k),d=dir.clone().addScaledVector(n,-dir.dot(n)).normalize(),s=n.clone().cross(d);const m=new THREE.Mesh(new THREE.BoxGeometry(1.7,.2,.06),red);m.matrixAutoUpdate=false;m.matrix.makeBasis(d,s,n).setPosition(pos(k).addScaledVector(n,.24));sc.add(m);return m};
+for(const[k,s1,p1,s2,p2]of MK){const n=nor(k);let a=p1?tanAt(p1,k):new THREE.Vector3(0,1,0);a.addScaledVector(n,-a.dot(n)).normalize();const c=n.clone().cross(a);
+// each pencil line runs across its tape; the second runs across the second tape
+marks.push([k,s1,stroke(k,c)],[k,s2,stroke(k,p2?n.clone().cross(tanAt(p2,k)):a)])}
+const dots=LM.map(k=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.42,20,14),new THREE.MeshStandardMaterial({color:0x1f7f95,roughness:.4}));m.position.copy(pos(k));sc.add(m);return m});
+// gold cups and wires
+const cups=new THREE.Group();sc.add(cups);{const pr=[[0,.34],[.18,.32],[.34,.22],[.42,.1],[.6,.05],[.6,0]].map(a=>new THREE.Vector2(...a)),G=new THREE.LatheGeometry(pr,28),gold=new THREE.MeshPhongMaterial({color:0xe0a526,specular:0xfff0b0,shininess:70,emissive:0x3a2500,side:2}),cl=[0x2f6fb5,0xd9482b,0x3c9a5f,0xf1ede2,0x7b57a8,0xe88b1a,0x222a2e,0x8b5a34];
+Object.keys(H.wires).forEach((k,i)=>{const m=new THREE.Mesh(G,gold);m.position.copy(pos(k)).addScaledVector(nor(k),.06);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),nor(k));cups.add(m);const w=H.wires[k],q=[];for(let j=0;j<w.length;j+=3)q.push(V(w.slice(j,j+3)));q[0]=pos(k).addScaledVector(nor(k),.3);cups.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q),60,.085,6),new THREE.MeshStandardMaterial({color:cl[i%8],roughness:.5})))})}
+// camera
+let th=.9,ph=.1,di=82,goal=null,dirty=1,draw=1;
+const aim=(a,b,z)=>{a=a*Math.PI/180;b=b*Math.PI/180;while(a-th>Math.PI)a-=2*Math.PI;while(a-th<-Math.PI)a+=2*Math.PI;goal={a,b,z:z||82};if(calm){th=a;ph=b;di=goal.z;goal=null}wake()};
+const look=k=>{const n=nor(k),d=n.clone().multiplyScalar(1.2).add(pos(k).normalize());aim(Math.atan2(d.x,d.z)*180/Math.PI+(Math.abs(d.x)+Math.abs(d.z)<.4?0:0),Math.max(-28,Math.min(84,Math.asin(d.y/d.length())*180/Math.PI)),66)};
+let raf=0;const wake=()=>{dirty=1;if(!raf)raf=requestAnimationFrame(tick)};
+const shown=()=>{const s=S[step];if(mode!='learn')return[];const a=[];if(s.lm)a.push(...LM);if(s.cups)a.push(...Object.keys(H.wires).filter(k=>!/^Ch[LR]/.test(k)));else for(const m of s.m)if(!a.includes(m[0]))a.push(m[0]);return a};
+let tags=[];const setTags=(l)=>{$('tags').innerHTML=l.map(k=>`<span class="${LM.includes(k)?'lm':''}">${NAME[k]||k}</span>`).join('');tags=l.map((k,i)=>({k,e:$('tags').children[i]}))};
+let last=0;const tick=(now=performance.now())=>{raf=0;let more=0;const F=last?Math.min(4,Math.max(0,(now-last)*.06)):1;last=now;if(goal){const g=goal,U=50,D=162,X=Math.PI;if(g.i==null)Object.assign(g,{i:0,a0:th,b0:ph,z0:di});g.i=Math.min(U+D,g.i+F);const j=g.i-U,s=j<0?(g.i-U/X*Math.sin(X*g.i/U))/(U+D):(U+j+D/X*Math.sin(X*j/D))/(U+D);/* U, D: frames easing in and out */th=g.a0+(g.a-g.a0)*s;ph=g.b0+(g.b-g.b0)*s;di=g.z0+(g.z-g.z0)*s;if(g.i>=U+D)goal=null;else more=1}
+if(draw<1){draw=Math.min(1,draw+.014*F);more=1}for(const t of tape)t.geometry.setDrawRange(0,Math.ceil(draw*t.userData.n/6)*6);
+if(!re)return;const w=stage.clientWidth,h=stage.clientHeight,fit=di*Math.max(1,.95*h/w);cam.position.set(Math.sin(th)*Math.cos(ph),Math.sin(ph),Math.cos(th)*Math.cos(ph)).multiplyScalar(fit);cam.up.set(0,1,0);cam.lookAt(0,-1.2,0);re.render(sc,cam);
+for(const{k,e}of tags){const p=pos(k).addScaledVector(nor(k),.3),d=cam.position.clone().sub(p).normalize().dot(nor(k)),q=p.addScaledVector(nor(k),1.2).project(cam);e.style.opacity=d>.12?1:0;const x=Math.min(w-e.offsetWidth-4,Math.max(4,(q.x+1)/2*w+(q.x<0?-e.offsetWidth-6:6)));e.style.transform=`translate(${x}px,${(1-q.y)/2*h-22}px)`}
+if(more)raf=requestAnimationFrame(tick);else last=0};
+const clear=()=>{for(const t of tape){sc.remove(t);t.geometry.dispose();t.material.map.dispose();t.material.dispose()}tape=[]};
+const lay=(anim)=>{clear();const k=mode=='learn'&&S[step].p;if(k){const L=len(k);tape=k=='D'||k=='F'?[ribbon(P[k],L),ribbon(flip(P[k]),L)]:[ribbon(P[k],L)]}draw=anim&&!calm?0:1;wake()};
+const math=()=>{$('so').textContent=cm(size);$('math').innerHTML=S[step].m.map(([k,b,f,w])=>{const h=typeof f=='number';return`<button data-k="${k}"><span><b>${h?k:({LPA:'Left ear',RPA:'Right ear'}[k]||k)}</b><small>${h?`${cm(len(b))} × ${f*100}%${w?', '+w:''}`:k=='LPA'||k=='RPA'?f:k==f?'Landmark':f}</small></span>${h?`<b>${cm(len(b)*f)}</b>`:''}</button>`}).join('')};
+const vis=()=>{const l=mode=='learn',s=S[step];for(const[k,a,m]of marks)m.visible=l&&!s.cups&&a<=step;dots.forEach(d=>d.visible=!l||!!s.lm);cups.visible=l&&!!s.cups};
+const show=(n,anim=1)=>{step=n;const s=S[n];$('tt').textContent=s.t;$('keys').innerHTML=s.k.map(x=>`<li>${x}</li>`).join('');math();$('dots').innerHTML=S.map((x,i)=>`<button class="${i<=n?'on':''}" data-i="${i}" aria-label="Step ${i+1}: ${x.t}"${i==n?' aria-current="step"':''}><i></i></button>`).join('');$('back').disabled=!n;$('next').textContent=n==S.length-1?'Now find them':'Next';$('sz').hidden=!s.p;$('math').className=s.p?'':'two';vis();setTags(shown());aim(...s.v);lay(anim);if(anim&&scrollY)scrollTo(0,0)};
+$('dots').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};$('back').onclick=()=>show(step-1);$('next').onclick=()=>step<S.length-1?show(step+1):setMode('p');
+$('math').onclick=e=>{const b=e.target.closest('button');if(b)look(b.dataset.k)};$('size').oninput=e=>{size=+e.target.value;math();lay(0)};
+const VW=[['Front',0,6],['Left',90,6],['Back',180,8],['Right',-90,6],['Top',0,84]];$('views').innerHTML=VW.map((v,i)=>`<button data-i="${i}">${v[0]}</button>`).join('');$('views').onclick=e=>{const b=e.target.closest('button');if(b)aim(VW[b.dataset.i][1],VW[b.dataset.i][2])};
+// practice
+let q=[],qi=0,hit=0,ans=0;const pin=new THREE.Mesh(new THREE.SphereGeometry(.4,18,12),new THREE.MeshBasicMaterial({color:0xffd83d}));sc.add(pin);pin.visible=false;
+const ask=()=>{ans=0;pin.visible=false;for(const[,,m]of marks)m.visible=false;setTags(LM);$('ask2').textContent='Find '+q[qi];$('ask').textContent=`Turn the head. Tap the spot. Site ${qi+1} of ${q.length}, ${hit} right so far.`;$('res').textContent='';$('nq').disabled=true;$('nq').textContent=qi==q.length-1?'See score':'Next site';aim(35,22);wake()};
+const deal=()=>{q=['Cz','C3','C4','F3','F4','O1','O2','Fpz','Fp1','Fp2'].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,8);qi=hit=0;ask()};
+const setMode=m=>{mode=m=='p'?'prac':'learn';$('mL').setAttribute('aria-pressed',m!='p');$('mP').setAttribute('aria-pressed',m=='p');$('learn').hidden=m=='p';$('prac').hidden=m!='p';pin.visible=false;vis();lay(0);m=='p'?deal():show(step)};
+$('mL').onclick=()=>setMode('l');$('mP').onclick=()=>setMode('p');$('again').onclick=deal;
+$('nq').onclick=()=>{if(++qi<q.length)return ask();$('ask2').textContent=`${hit} of ${q.length} right`;$('ask').textContent='';$('res').textContent=hit==q.length?'Every site found.':'Go back through the steps, then try again.';$('nq').disabled=true};
+const tap=(x,y)=>{if(mode!='prac'||ans||qi>=q.length)return;const r=stage.getBoundingClientRect(),c=new THREE.Raycaster();c.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),cam);const h=c.intersectObject(head)[0];if(!h)return;ans=1;const k=q[qi],d=h.point.distanceTo(pos(k))*36/H.len.A,ok=d<=1.5;if(ok)hit++;pin.position.copy(h.point);pin.visible=true;for(const[n,,m]of marks)m.visible=n==k;setTags([...LM,k]);$('res').textContent=ok?`Right. ${cm(d)} from the mark.`:`Off by ${cm(d)}. The red cross is ${k}; the yellow dot is your tap.`;$('nq').disabled=false;if(!ok)look(k);wake()};
+if(re){stage.prepend(re.domElement);re.setPixelRatio(Math.min(2,devicePixelRatio||1));const el=re.domElement,pt=new Map();let mv=0,pd=0;
+el.onpointerdown=e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==1)mv=0;pd=0};
+el.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);mv+=Math.abs(dx)+Math.abs(dy);if(pt.size==2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)di=Math.max(45,Math.min(110,di*pd/d));pd=d;mv=99}else if(mv>5){goal=null;th-=dx*.008;ph=Math.max(-.55,Math.min(1.5,ph+dy*.008))}wake()};
+const up=e=>{if(pt.delete(e.pointerId)&&e.type=='pointerup'&&mv<=6)tap(e.clientX,e.clientY)};el.onpointerup=up;el.onpointercancel=up;
+el.addEventListener('wheel',e=>{e.preventDefault();goal=null;di=Math.max(45,Math.min(110,di*Math.exp(e.deltaY*.001)));wake()},{passive:false});
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;re.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();wake()});ro.observe(stage);$('load').hidden=true}
+window.claude?.hot?.snapshot?.(()=>({step,size}));const start=d=>{if(d?.size){size=d.size;$('size').value=size}show(d?.step??0)};window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+window.T={show,setMode,done(){draw=1;if(goal){th=goal.a;ph=goal.b;di=goal.z;goal=null}tick()},look};
+}</script></body></html>

@@ -462,6 +462,12 @@ study("Add to print page, Print pages tray, Print all, and swap-image are in the
     "vetting study-list hook missing");
 }
 
+{ const rd = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+  study("3D head: in SDS and RPSGT only, on the electrode card in all four places, with no outside library",
+    ["sds", "rpsgt"].every((a) => rd(a + "/index.html").includes("js/head3d.js")) && !rd("index.html").includes("head3d") && !rd("cna/index.html").includes("head3d")
+    && ["js/scales.js", "js/voice.js", "js/recall.js", "js/bin.js", "js/home.js"].every((f) => rd(f).includes("OB_HEAD3D")) && !/<script src="http/.test(rd("head3d/index.html")), "head3d wiring");
+}
+
 const total = CHECKS.length + ROW_CHECKS.length + UI_FILES.length + st;
 console.log(bad ? `\n${bad} of ${total} checks failed` : `\nAll ${total} checks passed`);
 process.exit(bad ? 1 : 0);

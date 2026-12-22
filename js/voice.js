@@ -50,7 +50,7 @@
     hypopnea: "hypopnea score scoring cms aasm", peds_resp: "pediatric child children", plm: "periodic limb movement plm rls leg kick",
     cardiac: "heart arrhythmia sleep cardiac", stats: "sleep efficiency total sleep time", latency: "latency latencies sleep onset fall asleep rem latency r latency mean sleep latency", tech: "filter setting sampling rate recording",
     titration: "cpap titration pressure", cms: "medicare compliance coverage cpap insurance", ess: "epworth sleepiness", stopbang: "stop bang screening",
-    circadian: "circadian shift work delayed phase", mslt: "mslt mwt nap test narcolepsy", electrodes: "electrode sensor placement", infant: "infant baby",
+    circadian: "circadian shift work delayed phase", mslt: "mslt mwt nap test narcolepsy", electrodes: "electrode sensor placement lead head cup 3d", infant: "infant baby",
     o2titr: "oxygen bleed titration", papmodes: "bilevel bipap apap asv pap mode", download: "download compliance leak", alt_tx: "oral appliance surgery alternative",
     hsat: "home sleep test hsat", artifacts: "artifact artifacts",
     gaslaws: "gas law laws boyle boyles charles charless gay lussac dalton daltons henry henrys poiseuille poiseuilles laplace laplaces partial pressure bernoulli bernoullis venturi entrainment entrain graham grahams diffusion rate",
@@ -434,7 +434,7 @@
     const s = SCALES[k], field = s.field || "rt";
     const scope = MINE.includes(field) ? "" : `<p class="askscope">This is ${FIELD_NAME[field] || "other field"} information; check what's in your scope of practice.</p>`;
     return `<article class="askcard" aria-labelledby="askCardT">
-      ${scope}<h2 id="askCardT">${s.title}</h2><p class="asksub">${s.intro || ""}</p>
+      ${scope}<h2 id="askCardT">${s.title}</h2><p class="asksub">${s.intro || ""}</p>${window.OB_HEAD3D ? OB_HEAD3D.btn(k) : ""}
       <div class="sctwrap">${highlightBody(s.body || "", hit)}</div>${s.note ? `<p class="scnote">${s.note}</p>` : ""}
       ${sourceBox(k)}
     </article>`;
