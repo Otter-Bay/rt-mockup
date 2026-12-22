@@ -10,7 +10,8 @@
      on a separate per-exam doc. A vetting-page list imports through the same addCard() path.
    - Games stay available as one style. The games gallery, sessions, and quick checks are unchanged once Game is chosen.
    - Ten games, all with the same controls (tap a choice; Check / Next), score, streak, quick rounds, optional sound.
-   - Mockup scope: games are built for three example cards, one per content type: Apgar (scoring grid), Gas laws (laws and
+   - Look: every game plays on a painted world (js/worlds.js).
+   - Mockup scope: games are built for example cards, one per content type: Apgar (scoring grid), Gas laws (laws and
      relationships), Blood gas normals with Oxygenation indices (equations and numbers). Every clinical fact comes from those cards
      (js/scales.js); only the emoji, game wording and crossword clue phrasing are ours. Other flagged cards get step 1 (study page).
    Quick checks are spaced 1, 7 and 30 days apart; the mockup has a "pretend a day passed" link so it can be tried in one sitting.
@@ -53,6 +54,11 @@
     icons: ["☀️", "🥱", "🧵", "🌊", "👁️"], bIcons: ["👓", "〰️", "🌀", "🐋", "🪚"], tones: [2, 1, 0, 3, 4],
     short: ["Alpha (8–13 Hz) over the occipital region in more than half the epoch", "Alpha replaced by low-amplitude 4–7 Hz activity", "K-complex (not tied to an arousal) or sleep spindle (11–16 Hz, 0.5 s or more)",
       "Slow-wave activity (0.5–2 Hz, 75 µV or more, frontal) in more than 20% of the epoch", "Low-amplitude mixed-frequency EEG, rapid eye movements, lowest chin tone"] };
+  // Nurse aide examples (Dec 21): the CNA app had no games of its own. Two columns from each card, so the table-style games fit.
+  EX.positions = { cat: "Words and meanings", rec: "match", useGame: "blanks", simple: true, boss: ["🐢", "The Slipping Pillow"], games: ["table", "match", "blanks", "bingo", "escape", "boss"],
+    icons: ["🛏️", "🍽️", "📖", "😌", "↪️", "🩺", "⬇️"], bIcons: ["📐", "📈", "📉", "➖", "🧍", "🦵", "🔽"], tones: [2, 1, 0, 3, 4, 1, 0] };
+  EX.rom = { cat: "Words and meanings", rec: "match", useGame: "blanks", simple: true, boss: ["🦀", "The Stiff Crab"], games: ["table", "match", "blanks", "bingo", "escape", "boss"],
+    icons: ["💪", "📏", "👐", "🤲", "🔄", "🦶", "🩰"], bIcons: ["↩️", "➡️", "↔️", "🎯", "🌀", "⬆️", "⬇️"], tones: [2, 1, 0, 3, 4, 1, 0] };
   const ALIAS = { oxy: "abg" };
   const exKey = (k) => (EX[k] ? k : ALIAS[k]) || null;
 
@@ -428,6 +434,7 @@
     }
     if (c) c.best[G.game] = Math.max(c.best[G.game] || 0, G.score);
     save(); beep(win ? "win" : "no");
+    if (win && G.right > 0 && G.wrong === 0) W.OB_WORLDS.earn(G.k);
     if (win && G.right > 0 && G.wrong === 0) celebrate();
   }
   // Perfect score party (Ken): the approved photo-real otter clips (Dec 5 wide, Dec 19 tall), 6 seconds, muted, with the message drawn by the app.
@@ -508,7 +515,7 @@
   // ---------- views ----------
   const hud = () => `<div class="ghud"><span class="gsc" aria-label="Score">⭐ ${G.score}</span><span class="gstk${G.streak >= 3 ? " hot" : ""}" aria-label="Streak">🔥 ${G.streak}</span>${G.game === "boss" ? "" : `<span class="gpr">${Math.min(G.i + (/^(table|match|crossword)$/.test(G.game) ? 0 : 1), G.n)} / ${G.n}</span>`}
     <button type="button" class="atkq" data-act="bgdemohelp" aria-label="How to play">?</button><button type="button" class="gsnd" data-act="binsound" aria-label="Sound ${B.sound ? "on" : "off"}">${B.sound ? "🔊" : "🔇"}</button></div>`;
-  const fbBar = () => G.fb ? `<p class="gfb ${G.fb.ok ? "ok" : "no"}" role="status" data-n="${G.fb.n}">${G.fb.ok ? "✓ " + (G.fb.msg || pick(["Nice!", "Yes!", "Got it!", "Sharp!"])) : "✗ " + esc(G.fb.msg || "Not quite")}</p>` : `<p class="gfb"></p>`;
+  const fbBar = () => G.wait && G.wait.a != null ? "" : G.fb ? `<p class="gfb ${G.fb.ok ? "ok" : "no"}" role="status" data-n="${G.fb.n}">${G.fb.ok ? "✓ " + (G.fb.msg || pick(["Nice!", "Yes!", "Got it!", "Sharp!"])) : "✗ " + esc(G.fb.msg || "Not quite")}</p>` : `<p class="gfb"></p>`;
   // shared answer buttons: a picture and color from the card when it has one; after an answer they lock, the right one turns green
   // (Apgar questions that name the score skip the color so it doesn't give the answer away)
   const mc = (o, act, opt) => { opt = opt || {}; const w = G.wait, dm = G.D.deco || {};
@@ -516,7 +523,7 @@
       return `<button type="button" class="gopt${tone}${w ? (x === w.a ? " right" : x === w.v ? " wrong" : "") : ""}" data-act="${act}" data-v="${esc(x)}" ${w ? "disabled" : ""}>${d && d.icon ? `<i>${d.icon}</i> ` : ""}${esc(x)}</button>`; }).join("")}</div>`; };
   // after any answer the right answer (and how to get it) stays up until Next
   const waitBox = () => { const w = G.wait; if (!w) return "";
-    return `<div class="gwait">${w.a != null ? `<p class="gwhy"><b>${w.ok ? "✓ Right:" : "Answer:"}</b> ${esc(w.a)}${w.why ? `<br>${esc(w.why)}` : ""}</p>` : w.msg ? `<p class="ghelp">${esc(w.msg)}</p>` : ""}<button type="button" class="gbig" data-act="bgnext">Next ▶</button></div>`; };
+    return `<div class="gwait">${w.a != null ? W.OB_WORLDS.verdict(!!(w.ok || (G.fb && G.fb.ok)), esc(w.a), w.why ? esc(w.why) : "", G.fb ? G.fb.n : 0) : w.msg ? `<p class="ghelp">${esc(w.msg)}</p>` : ""}<button type="button" class="gbig" data-act="bgnext">Next ▶</button></div>`; };
   // on-screen calculator for number questions; open by default in Calculate it
   const CK = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "(", ")", "C", "⌫", "+", "="];
   const calcBox = () => { const g = G; if (!(g.D.k === "abg" && /^(blanks|baby|escape|boss|crossword)$/.test(g.game))) return "";
@@ -655,7 +662,8 @@
     const g = G, stars = g.pct >= 90 ? 3 : g.pct >= 70 ? 2 : g.pct >= 40 ? 1 : 0;
     const msg = g.game === "boss" ? (g.win ? `You beat ${g.D.E.boss[1]}!` : `${g.D.E.boss[1]} wins this round.`) : g.game === "escape" ? (g.win ? `You escaped in ${Math.max(1, Math.round((Date.now() - g.t0) / 1000))} second${Math.round((Date.now() - g.t0) / 1000) > 1 ? "s" : ""}!` : "Out of keys. The door stays locked.") : g.game === "bingo" ? "BINGO!" : g.game === "attack" ? (g.win ? "You fought off every wave!" : "Out of hearts!") : g.win ? "Round complete!" : "Round over";
     const more = SESSION && SESSION.queue.length;
-    return `<div class="gres${g.win ? " win" : ""}"><p class="gstars" aria-label="${stars} of 3 stars">${"★".repeat(stars)}<span>${"★".repeat(3 - stars)}</span></p><h2>${esc(msg)}</h2>
+    const perfect = g.win && g.right > 0 && g.wrong === 0, world = W.OB_WORLDS.of(g.k).name;
+    return `<div class="gres${g.win ? " win" : ""}">${perfect ? W.OB_WORLDS.badge(g.k) : ""}<p class="gstars" aria-label="${stars} of 3 stars">${"★".repeat(stars)}<span>${"★".repeat(3 - stars)}</span></p><h2>${esc(msg)}</h2>${perfect ? `<p class="gmoved">Every light is lit. The ${esc(world.replace(/^The /, ""))} badge is yours.</p>` : ""}
       <p class="gnums"><span><b>${g.score}</b>points</span><span><b>${g.pct}%</b>right</span><span><b>${g.best}</b>best streak</span></p>
       ${g.moved ? `<p class="gmoved">🎯 ${esc(g.moved)}</p>` : ""}${g.game === "table" && g.D.E.tip ? `<p class="gwhy">💡 ${esc(g.D.E.tip)}</p>` : ""}
       ${g.win ? `<div class="stconfetti" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i style="--x:${(i * 41) % 100}%;--d:${(i % 6) * 0.08}s;--c:${["#C62828", "#E65100", "#B08900", "#2E7D32", "#1565C0", "#6A1B9A"][i % 6]}"></i>`).join("")}</div>` : ""}
@@ -727,7 +735,8 @@
     const ex = exKey(k), E = EX[ex];
     if (!E) return `<p class="ghelp">Games for <b>${esc(W.SCALES[k].title)}</b> aren’t in the mockup yet. You can still study it with a picture, a jingle, or flashcards.</p>
       <button type="button" class="gbig" data-act="binhome">Back to Study List</button>`;
-    return `<p class="ghelp">Every game uses the same card: <b>${esc(W.SCALES[k].title)}</b>. Same controls in each: tap to choose, a score, a streak.</p><div class="ggal">
+    const has = W.OB_WORLDS.got()[W.OB_WORLDS.id(k)];
+    return `${W.OB_WORLDS.banner(k)}<div class="whead">${W.OB_WORLDS.badge(k, has ? "" : "dim")}<p class="ghelp">Every game uses the same card: <b>${esc(W.SCALES[k].title)}</b>. Right answers light the path. ${has ? "<b>Badge earned.</b>" : "A perfect round in any game earns the badge."}</p></div><div class="ggal">
       ${GAMES.filter(([g]) => !E.games || E.games.includes(g)).map(([g, , ic, d]) => `<button type="button" class="ggame" data-act="binplay" data-g="${g}" data-k="${k}"><i>${ic}</i><b>${esc(gameName(g, k))}</b><small>${esc(d)}</small>${g === E.rec ? '<em>Best to recall</em>' : g === E.use ? '<em>Best to use it</em>' : ""}${B.cards[k] && B.cards[k].best[g] ? `<u>Best ${B.cards[k].best[g]}</u>` : ""}</button>`).join("")}</div>`;
   }
   function winView() {
@@ -741,8 +750,9 @@
     const theme = W.OB_THEME ? W.OB_THEME() : "";
     const title = VIEW === "game" ? gameName(G.game, G.k) : VIEW === "gallery" ? "Pick a game" : VIEW === "win" ? "Nice work" : "Study List";
     const sub = VIEW === "game" ? G.D.title : VIEW === "gallery" ? W.SCALES[GAL].title : "Your saved topics";
-    const body = VIEW === "game" ? (G.over || G.demo ? "" : hud()) + gameView() : VIEW === "gallery" ? galleryView(GAL) : VIEW === "win" ? winView() : binView();
-    return `<div class="ob ask bin" style="${theme}"><header class="obtop asktop"><button type="button" class="askback" data-act="binback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Back</span></button>
+    const world = VIEW === "game" ? G.k : VIEW === "gallery" && exKey(GAL) ? GAL : null;
+    const body = VIEW === "game" ? W.OB_WORLDS.banner(G.k, G) + (G.over || G.demo ? "" : hud()) + gameView() : VIEW === "gallery" ? galleryView(GAL) : VIEW === "win" ? winView() : binView();
+    return `<div class="ob ask bin${world ? " gworld" : ""}" style="${theme}${world ? W.OB_WORLDS.vars(world) : ""}"><header class="obtop asktop"><button type="button" class="askback" data-act="binback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Back</span></button>
       ${VIEW === "bin" ? "" : `<span class="wm">${esc(title)}<small>${esc(sub)}</small></span>`}</header><div class="obscroll askscroll binscroll">${body}</div></div>`;
   }
 
