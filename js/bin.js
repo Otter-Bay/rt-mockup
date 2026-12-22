@@ -525,18 +525,9 @@
   const waitBox = () => { const w = G.wait; if (!w) return "";
     return `<div class="gwait">${w.a != null ? W.OB_WORLDS.verdict(!!(w.ok || (G.fb && G.fb.ok)), esc(w.a), w.why ? esc(w.why) : "", G.fb ? G.fb.n : 0) : w.msg ? `<p class="ghelp">${esc(w.msg)}</p>` : ""}<button type="button" class="gbig" data-act="bgnext">Next ▶</button></div>`; };
   // on-screen calculator for number questions; open by default in Calculate it
-  const CK = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "(", ")", "C", "⌫", "+", "="];
-  const calcBox = () => { const g = G; if (!(g.D.k === "abg" && /^(blanks|baby|escape|boss|crossword)$/.test(g.game))) return "";
-    const open = g.calcOpen != null ? g.calcOpen : g.game === "baby";
-    return `<details class="gcalc"${open ? " open" : ""}><summary>🧮 Calculator</summary><div class="gcalcd" aria-live="polite">${esc(g.calc || "0")}</div><div class="gkeys">${CK.map((k) => `<button type="button" data-act="bgcalc" data-v="${k}" class="${/[÷×−+=]/.test(k) ? "op" : ""}">${k}</button>`).join("")}</div></details>`; };
-  function calcKey(k) {
-    const g = G; let c = g.calc || "";
-    if (k === "C") c = ""; else if (k === "⌫") c = c.slice(0, -1);
-    else if (k === "=") { const e = c.replace(/÷/g, "/").replace(/×/g, "*").replace(/−/g, "-");
-      try { if (!/^[\d.+\-*/() ]+$/.test(e)) throw 0; const v = Function("return (" + e + ")")(); c = Number.isFinite(v) ? String(Math.round(v * 1e4) / 1e4) : "Error"; } catch (x) { c = "Error"; } }
-    else c = (c === "Error" ? "" : c) + k;
-    g.calc = c; const el = document.querySelector(".gcalcd"); if (el) el.textContent = c || "0";
-  }
+  const calcBox = () => { const g = G; if (!(/^(abg|gaslaws)$/.test(g.D.k) && /^(blanks|baby|escape|boss|crossword)$/.test(g.game))) return "";
+    return W.OB_CALC.html(g, "bgcalc", g.calcOpen != null ? g.calcOpen : g.D.k === "abg" && g.game === "baby"); };
+  const calcKey = (k) => W.OB_CALC.key(G, k);
   // Quick how-to demo for every Memory Arcade game (Ken, t188u): a 5 s auto-play
   // with a ghost finger on sample content, shown before the first play; Skip and Start
   // begin the game, and ? replays it. Seen-state uses its own localStorage key so the
@@ -679,7 +670,7 @@
     const fresh = JUST_IMPORTED.includes(k);
     return `<li class="bincard${focused ? " focus" : ""}${fresh ? " fresh" : ""}" data-k="${k}"><div class="binhead"><b>${esc(W.SCALES[k].title)}</b>${fresh ? '<em class="freshtag">Just added</em>' : ""}
         <small>${lastIcon}${esc(lastLab)}${where ? " · " + esc(where) : ""}${focused ? ' <em class="focustag">Your focus</em>' : ""}</small></div>
-        <div class="binstyles" role="group" aria-label="How to study ${esc(W.SCALES[k].title)}">${STYLES.map(([id, lab]) =>
+        ${W.OB_GUIDES && W.OB_GUIDES.has(k) ? W.OB_GUIDES.link(k) : ""}<div class="binstyles" role="group" aria-label="How to study ${esc(W.SCALES[k].title)}">${STYLES.map(([id, lab]) =>
           `<button type="button" class="binstyle${last === id ? " on" : ""}" data-act="binstyle" data-k="${k}" data-s="${id}" aria-pressed="${last === id}">${STYLE_ICON[id] || ""}<span>${esc(lab)}</span></button>`).join("")}${W.OB_HEAD3D ? W.OB_HEAD3D.btn(k, "binstyle") : ""}</div></li>`;
   }
   function binView() {
@@ -700,6 +691,7 @@
       return groups.map((g) => (groups.length > 1 ? `<p class="binsec sub">${esc(g.name)}</p>` : "") + `<ul class="binlist">${g.keys.map((k) => itemCard(k, isFocusItem(k))).join("")}</ul>`).join("");
     };
     let h = `<div class="archead"><div><h1 class="arch1">Study List</h1><p>Pick how you want to study each topic</p></div></div>`;
+    if (W.OB_GUIDES) h += W.OB_GUIDES.door();
     if (LIST_MSG) { h += `<p class="binmsg" role="status">${esc(LIST_MSG)}</p>`; LIST_MSG = ""; }
     if (!cards.length) h += `<div class="binempty"><p><b>Your Study List is empty.</b> Tap <b>Add to Study List</b> after you answer a question, on an Ask answer, or on an info or study page. You’ll choose how to study it here — a picture, a jingle, flashcards, or a game.</p>
       <button type="button" class="gbig" data-act="binseed">Try a few examples</button><p class="ghelp">Apgar, Gas laws, Blood gas normals, AHI severity, and sleep stages.</p></div>`;

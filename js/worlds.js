@@ -10,9 +10,21 @@
     bloodgas: { name: "Blood Gas Bay", glass: "#E4F1F0", bay: "#094A61", top: 18, star: [1531, 62, 16], lights: [[258, 668, 30], [410, 518, 30], [602, 432, 30], [774, 300, 28], [968, 410, 28], [1184, 494, 28], [1368, 372, 28]] },
     shallows: { name: "The Shallows", glass: "#E5EEF5", bay: "#12305C", top: 40, star: [1135, 295, 16], lights: [[461, 564, 27], [565, 499, 25], [675, 459, 24], [782, 432, 22], [882, 412, 21], [963, 390, 20], [1029, 359, 18], [1083, 333, 17]] },
     nighttide: { name: "The Night Tide", glass: "#ECE9F8", bay: "#2E2670", top: 30, star: [1458, 109, 14], lights: [[268, 662, 28], [451, 629, 27], [620, 597, 25], [770, 570, 23], [911, 546, 22], [1041, 523, 21], [1160, 503, 19], [1266, 476, 18]] },
+    windward: { name: "Windward", glass: "#EDF4E4", bay: "#22401F", top: 0, star: [1322, 66, 18], lights: [[596, 700, 26], [776, 585, 24], [900, 505, 22], [1002, 428, 20], [1084, 378, 19], [1158, 325, 17], [1214, 275, 15]] },
+    twilight: { name: "Twilight Lock", glass: "#E6EAFA", bay: "#1A2152", top: 40, star: [1490, 182, 18], lights: [[156, 398, 28], [455, 325, 24], [662, 276, 20], [840, 256, 16], [976, 246, 16], [1090, 248, 14], [1272, 250, 13], [1342, 246, 17], [1392, 238, 15]] },
+    springfalls: { name: "Spring Falls", glass: "#E3F2EA", bay: "#0F5A5C", top: 190, star: [1452, 256, 20], lights: [[402, 722, 22], [526, 606, 22], [644, 490, 22], [762, 418, 21], [896, 390, 21], [930, 572, 24], [1056, 522, 24], [1178, 450, 23], [1306, 420, 22], [1418, 366, 20]] },
+    crimsonfleet: { name: "Crimson Fleet", glass: "#FBEAE8", bay: "#4A0F20", top: 0, star: [1276, 46, 18], lights: [[224, 586, 30], [426, 556, 27], [598, 532, 26], [754, 510, 24], [896, 492, 22], [1024, 474, 20], [1136, 458, 19], [1240, 442, 17]] },
+    signalpoint: { name: "Signal Point", glass: "#ECEFF4", bay: "#22324A", top: 30, star: [1368, 122, 16], lights: [[386, 392, 27], [580, 352, 24], [736, 322, 21], [864, 304, 18], [968, 290, 16], [1058, 276, 14], [1136, 266, 13], [1202, 260, 12], [1262, 254, 11]] },
     lamplight: { name: "Lamplight Path", glass: "#EFF4E8", bay: "#2F5233", top: 70, star: [1133, 283, 14], lights: [[238, 462, 30], [566, 417, 23], [714, 395, 19], [849, 379, 17], [909, 365, 15], [1128, 364, 15], [1196, 392, 19]] },
   };
-  const TOPIC = { apgar: "firstlight", nrp: "firstlight", gaslaws: "narrows", abg: "bloodgas", oxy: "bloodgas", ahi: "shallows", hypopnea: "shallows", staging: "nighttide" };
+  const TOPIC = {};
+  Object.entries({
+    firstlight: "apgar nrp ls", bloodgas: "abg abbr_gas", crimsonfleet: "cao2 oxy dyshb", springfalls: "o2dev cylinder hfnc", windward: "ventmodes ventcalc weaning ardsnet berlin abbr_vent abbr_mode",
+    narrows: "gold naepp actionplan croup cf pft gaslaws borg abbr_pft abbr_rx", signalpoint: "gcs rass acls start ecg mallampati airwaysize airwaycare spaulding precautions abbr_dx abbr_equip abbr_care abbr_donotuse",
+    shallows: "ahi hypopnea resp_adult peds_resp hsat stopbang", nighttide: "staging arousal plm cardiac stats latency tech ess circadian mslt electrodes infant artifacts",
+  }).forEach(([w, ks]) => ks.split(" ").forEach((k) => { TOPIC[k] = w; }));
+  // CPAP and bilevel topics share the canal in every app
+  "niv papmodes titration o2titr cms download alt_tx".split(" ").forEach((k) => { TOPIC[k] = "twilight"; });
   const FALL = { RRT: "bloodgas", SDS: "nighttide", RPSGT: "shallows", CNA: "lamplight" };
   const id = (k) => TOPIC[k] || FALL[W.EXAM || "RRT"] || "bloodgas";
   const of = (k) => WORLDS[id(k)];
@@ -25,16 +37,39 @@
   const frac = (g) => Math.max(0, Math.min(1, g.game === "boss" ? (100 - g.hp) / 100 : g.game === "escape" ? g.open / g.n : g.right / (g.n || 1)));
   const vars = (k) => { const w = of(k); return `;--glass:${w.glass};--bay:${w.bay};--wmap:url(${ROOT}${id(k)}-map.webp)`; };
   function banner(k, g) {
+    if (g && g.L) return guideBanner(k, g);
     const w = of(k), n = w.lights.length, done = !!(g && g.over && g.win), all = done && g.wrong === 0 && g.right > 0;
     const lit = g ? (done ? n : Math.floor(frac(g) * n + 1e-6)) : 0, was = g && g.litWas != null ? g.litWas : lit;
     if (g) g.litWas = lit;
     const dot = (l, i, on, t, fresh) => `<b class="${on ? "on" : ""}${fresh ? " new" : ""}" style="left:${l[0] / 17.36}%;top:${l[1] / 9.68}%;width:max(17px,${l[2] * 1.75 / 17.36}%);font-size:max(12px,${l[2] * 1.05 / 17.36}cqw)">${t}</b>`;
     return `<div class="wbanner" role="img" aria-label="${w.name}: ${lit} of ${n} lights on${all ? ", and the star" : ""}"><div style="margin-top:-${w.top / 17.36}%">${w.lights.map((l, i) => dot(l, i, i < lit, i + 1, i < lit && i >= was)).join("")}${dot(w.star, n, all, "★", all)}</div><span>${w.name}</span></div>`;
   }
+  // study guides: keep only lights far enough apart to read on a phone, then use n of them, spread out from first to last
+  const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const clear = (k) => { const w = of(k); return w.lights.reduce((o, l) => (o.every((x) => gap(x, l) >= 96) && gap(l, w.star) >= 84 ? [...o, l] : o), []); };
+  const spread = (k, n) => { const l = clear(k); return Array.from({ length: n }, (_, i) => l[Math.round(i * (l.length - 1) / Math.max(1, n - 1))]); };
+  function guideBanner(k, g) {
+    const w = of(k), all = g.L.length === g.n && g.L.every(Boolean), at = (l) => `left:${l[0] / 17.36}%;top:${l[1] / 9.68}%;width:max(19px,${l[2] * 1.75 / 17.36}%);font-size:max(12px,${l[2] * 1.05 / 17.36}cqw)`;
+    return `<div class="wbanner" role="img" aria-label="${w.name}: ${g.L.filter(Boolean).length} of ${g.n} lights on${all ? ", and the star" : ""}"><div style="margin-top:-${w.top / 17.36}%">${spread(k, g.n).map((l, i) => `<b class="${g.L[i] ? "on" : ""}${g.L[i] && i === g.fresh ? " new" : ""}" style="${at(l)}">${i + 1}</b>`).join("")}<b class="${all ? "on new" : ""}" style="${at(w.star)}">★</b></div><span>${w.name}</span></div>`;
+  }
   const badge = (k, cls) => `<img class="wbadge ${cls || ""}" src="${ROOT}${id(k)}-badge.webp" alt="${of(k).name} badge" width="180" height="188">`;
   const PIC = ["coach.webp", "coach-2.webp", "coach-3.webp"]; let turn = 0;
   // the answer banner: an otter and a check for a right answer, a clear mark and the right answer for a miss
   const verdict = (ok, a, whyHtml, n) => `<div class="wv ${ok ? "yes" : "no"}">${ok ? `<img src="${ROOT.replace("worlds/", "brand/")}${PIC[(n || turn++) % PIC.length]}" alt="" width="76" height="76">` : ""}<p class="gwhy"><b class="wvh">${ok ? "✓ Right!" : "✕ Not quite"}</b><span class="wva">${ok ? "" : "✓ Right answer: "}${a}</span>${whyHtml ? `<span>${whyHtml}</span>` : ""}</p></div>`;
+
+  // Calculator for study guides and games (Ken, Dec 21: every question that needs math gets one). Same look everywhere; no eval.
+  const calcEv=s=>{let i=0;const P=()=>{let v=T();while(s[i]=='+'||s[i]=='−'){const o=s[i++],w=T();v=o=='+'?v+w:v-w}return v},T=()=>{let v=F();while(s[i]=='×'||s[i]=='÷'){const o=s[i++],w=F();v=o=='×'?v*w:v/w}return v},F=()=>{if(s[i]=='−'){i++;return-F()}if(s[i]=='('){i++;const v=P();if(s[i++]!=')')throw 0;return v}const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return parseFloat(m[0])};const v=P();if(i<s.length||!isFinite(v))throw 0;return v};
+  const KEYS = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "(", ")", "C", "⌫", "+", "="];
+  const NAME = { "÷": "Divide", "×": "Times", "−": "Minus", "+": "Plus", "=": "Equals", C: "Clear", "⌫": "Backspace" };
+  W.OB_CALC = {
+    need: (q) => !!q && (!!q.c || /\d[^.]*[×÷]|\d\)?\s*[+−]\s*\(?\d/.test(q.why || "")),
+    html: (st, act, open) => `<details class="gcalc"${open ? " open" : ""}><summary>${typeof CALC_ICON === "string" ? CALC_ICON : ""}Calculator</summary><div class="gcalcd" aria-live="polite">${st.calc || "0"}</div><div class="gkeys">${KEYS.map((k) => `<button type="button" data-act="${act}" data-v="${k}" class="${/[÷×−+=]/.test(k) ? "op" : ""}"${NAME[k] ? ` aria-label="${NAME[k]}"` : ""}>${k}</button>`).join("")}</div></details>`,
+    key: (st, k) => { let c = st.calc || ""; if (c === "Error") c = "";
+      if (k === "C") { c = ""; st.calcDone = false; } else if (k === "⌫") { c = c.slice(0, -1); st.calcDone = false; }
+      else if (k === "=") { if (!c) return; try { c = String(Math.round(calcEv(c) * 1e6) / 1e6).replace("-", "−"); } catch (e) { c = "Error"; } st.calcDone = true; }
+      else { if (st.calcDone && /[\d.(]/.test(k)) c = ""; st.calcDone = false; if (c.length < 40) c += k; }
+      st.calc = c; document.querySelectorAll(".gcalcd").forEach((el) => { el.textContent = c || "0"; }); },
+  };
 
   const css = document.createElement("style");
   css.textContent = `
@@ -56,5 +91,5 @@
 .gworld .gboss, .gworld .gdoor { background: linear-gradient(#0b2036c4, #0b2036c4), var(--wmap) 50% 60% / cover; color: #fff; }
 @media (prefers-reduced-motion: reduce) { .wbanner b.new, .wv img, .wbadge { animation: none; } }`;
   document.head.appendChild(css);
-  W.OB_WORLDS = { WORLDS, TOPIC, id, of, vars, banner, badge, earn, got, verdict };
+  W.OB_WORLDS = { WORLDS, TOPIC, id, of, vars, banner, badge, earn, got, verdict, clear, ROOT };
 })();

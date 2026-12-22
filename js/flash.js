@@ -53,7 +53,7 @@
         <fieldset class="fcrate"><legend>How did you do?</legend><div class="fcrb">${Object.keys(RATE).map((k) => `<button type="button" class="fcr ${k}" data-act="fcrate" data-v="${k}" aria-pressed="${c.rate === k}">${RATE[k]}</button>`).join("")}</div>
         <p class="fchint">Got it: you knew it. Partly: close, or you weren't sure. Missed it: you didn't know.</p></fieldset>`;
     }
-    h += `</div></div><div class="foot">${S.qi > 0 ? `<button type="button" class="btn grey" data-act="fcback">Back</button>` : ""}<div class="spacer"></div>
+    h += `</div></div><div class="foot">${S.qi > 0 ? `<button type="button" class="btn grey" data-act="fcback">Back</button>` : ""}${typeof calcButton === "function" ? calcButton() : ""}<div class="spacer"></div>
       ${c.flip ? `<button type="button" class="btn" data-act="fcnext">${S.qi === S.set.length - 1 ? "See results" : c.rate ? "Next card" : "Skip"}</button>`
                : `<button type="button" class="btn fcflip" data-act="fcflip">Show answer</button>`}</div></div>`;
     return h;

@@ -124,7 +124,7 @@
         ["Bilevel ST", "Bilevel plus a backup rate", "Central apnea or hypoventilation syndromes (such as OHS, neuromuscular disease)"],
         ["ASV", "Varies pressure support breath by breath to stabilize breathing, with a backup rate", "Central apnea and Cheyne-Stokes breathing; avoid with symptomatic HFrEF (LVEF 45% or less)"]]) +
       T(["Bilevel titration limit", "Age 12 and up", "Under 12"], [["Starting IPAP/EPAP", "8/4 cm H2O", "8/4 cm H2O"], ["Maximum IPAP", "30 cm H2O", "20 cm H2O"], ["IPAP − EPAP difference", "At least 4, at most 10 cm H2O", "At least 4, at most 10 cm H2O"]]),
-      note: "Expiratory pressure relief (C-Flex, EPR) lowers pressure briefly at the start of exhalation for comfort.",
+      note: "Expiratory pressure relief lowers pressure briefly at the start of exhalation for comfort.",
       src: "Kushida CA, et al. J Clin Sleep Med. 2008;4(2):157-171; AASM central sleep apnea treatment guideline" },
     download: { title: "Reading a PAP download", intro: "What to check on a compliance report.",
       body: T(["Item", "What to look for"], [

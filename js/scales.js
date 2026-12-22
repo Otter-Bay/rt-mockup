@@ -85,6 +85,17 @@ window.SCALES = {
       ["Oxygenation index (OI)", "(Mean airway pressure × FIO2 × 100) ÷ PaO2", "Higher is worse. In neonates, about 25 or more is severe failure (iNO is often considered), and 40 or more is a common ECMO threshold."]]),
     note: "Use the same FIO2 as a decimal for P/F (0.40, not 40) and as a percent inside the OI formula (× 100).",
     src: "Egan's Fundamentals of Respiratory Care; AARC CPG: Inhaled Nitric Oxide for Neonates" },
+  cao2: { title: "Oxygen content (CaO2)", intro: "CaO2 = (1.34 × Hb × SaO2) + (0.003 × PaO2), in mL of O2 per dL of blood.",
+    body: T(["Part", "Healthy example", "What it means"], [
+      ["O2 on hemoglobin", "1.34 × 15 × 0.98 = 19.7 mL/dL", "About 98% of the O2 in blood"],
+      ["Dissolved O2", "0.003 × 100 = 0.3 mL/dL", "About 2%; this is what PaO2 reflects"],
+      ["Total CaO2", "About 20 mL/dL", "Anemia, CO and methemoglobin lower it even when PaO2 is normal"]]) +
+      T(["Test", "What it tells you", "What it misses"], [
+      ["Finger pulse oximeter", "O2 saturation when hemoglobin is normal", "CO, methemoglobin and anemia"],
+      ["PaO2 on a blood gas", "O2 dissolved in plasma", "Hemoglobin problems"],
+      ["CO-oximeter", "Measured O2Hb, COHb, MetHb and total hemoglobin", "Very little"]]),
+    note: "Raising PaO2 from 100 to 500 adds only about 1.2 mL/dL. O2 delivery = cardiac output × CaO2 × 10.",
+    src: "StatPearls, Physiology, Oxygen Transport (NBK538336); MSD Manual, Carbon Monoxide Poisoning" },
   o2dev: { title: "O2 delivery devices", intro: "Typical flows and approximate FIO2. Low-flow devices give a variable FIO2 that depends on the patient's breathing pattern.",
     body: T(["Device", "Flow", "Approximate FIO2"], [
       ["Nasal cannula", "1 to 6 L/min", "24% to 44% (about +4% per L/min)"],
@@ -110,6 +121,15 @@ window.SCALES = {
       ["Minute ventilation", "VT × rate", "Normal adult resting VE about 5 to 10 L/min."]]),
     note: "A rising PIP with an unchanged Pplat points to resistance (secretions, bronchospasm, kinked tube). When PIP and Pplat both rise, compliance has fallen.",
     src: "ARDSNet protocol; Pilbeam's Mechanical Ventilation" },
+  ventmodes: { title: "Ventilator modes", intro: "For each mode: what you set, what changes, what starts the breath and what ends it.",
+    body: T(["Mode", "You set", "What changes", "Starts the breath", "Ends the breath"], [
+      ["Assist-control, volume", "VT, rate, flow, PEEP, FIO2", "Pressure", "Time or patient; every breath is full size", "Set volume is in"],
+      ["Assist-control, pressure", "Inspiratory pressure, inspiratory time, rate, PEEP, FIO2", "VT and flow; VT falls when the lungs get stiffer", "Time or patient", "Set time is up"],
+      ["SIMV", "Mandatory rate and breath, pressure support, PEEP, FIO2", "VT of the patient's own breaths", "Time or patient", "Volume or time; the patient's own breaths end by flow"],
+      ["Pressure support", "Pressure support, PEEP, FIO2", "VT and rate", "Patient only; no breath if the patient is apneic", "Flow falls to a set percent of peak flow"],
+      ["CPAP", "One pressure, FIO2", "VT and rate", "Patient only", "The patient"]]),
+    note: "CPAP and PEEP mostly improve oxygenation. Rate, VT and inspiratory pressure change PaCO2. Ventilator makers use their own names for modes; the exam doesn't.",
+    src: "Basic invasive mechanical ventilation (PMC6284234); NBRC respiratory therapy content outline, January 2027" },
   weaning: { title: "Weaning and extubation readiness", intro: "Commonly used thresholds. No single number decides; use them together with the patient's overall condition.",
     body: T(["Measure", "Favors weaning or extubation"], [
       ["Rapid shallow breathing index (f ÷ VT in liters)", "Below 105 breaths/min/L"],
@@ -335,7 +355,7 @@ function scaleSheet() {
     <div class="schead"><h2 id="scT">${s.title}</h2><button type="button" class="vb" data-act="scaleclose" aria-label="Close">${ICON.x}</button></div>
     <p class="sub">${s.intro}</p>${window.OB_HEAD3D ? OB_HEAD3D.btn(S.scale) : ""}<div class="sctwrap">${s.body}</div>
     ${s.note ? `<p class="scnote">${s.note}</p>` : ""}<p class="scsrc">Source: ${s.src}</p>
-    <button type="button" class="btn" data-act="scaleclose" style="width:100%">Back to questions</button></div></div>`;
+    ${window.OB_GUIDES && OB_GUIDES.has(S.scale) ? OB_GUIDES.link(S.scale) : ""}<button type="button" class="btn" data-act="scaleclose" style="width:100%">Back to questions</button></div></div>`;
 }
 /* Field tag for the shared answer library (voice.js scope notes): cards added above without a field are rt cards. */
 Object.keys(window.SCALES).forEach((k) => { if (!window.SCALES[k].field) window.SCALES[k].field = "rt"; });
