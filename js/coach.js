@@ -57,7 +57,8 @@
   const primeDemo = () => { if (DEMO) { for (const [k] of checkMilestones()) SEEN[k] = 1; } };
 
   // Coach identity: a friendly otter, speaking as "your coach" (rule-based messages, so it never claims to be AI)
-  const AV = `<span class="coachav" aria-hidden="true">🦦</span>`;
+  const COACH_PIC = ((document.querySelector('link[href*="home.css"]') || {}).href || "").replace(/css\/home\.css.*$/, "") + "images/brand/coach.webp";   // brand kit otter (Ken, Dec 21)
+  const AV = `<img class="coachav" src="${COACH_PIC}" alt="" width="32" height="32">`;
   const said = (txt) => `${AV}<span><b class="coachby">Your coach</b>${esc(txt)}</span>`;
   // ---- toast (one at a time, polite, tap to dismiss, never during a timed exam)
   const TQ = []; let showing = false, shownThisVisit = 0;   // at most 2 pop-ups per visit; the rest wait for a later visit   // toast queue (named TQ so it never hides the app's Q())
@@ -86,7 +87,7 @@
 
   const css = document.createElement("style");
   css.textContent = `.coachline { margin: 0; padding: 10px 12px; border-radius: 12px; background: #E3F4EA; color: #17603C; font-size: 14px; font-weight: 600; line-height: 1.4; display: flex; gap: 10px; align-items: flex-start; }
-.coachav { flex-shrink: 0; width: 32px; height: 32px; border-radius: 16px; background: #FFF3D1; box-shadow: inset 0 0 0 2px #E8B13A; display: flex; align-items: center; justify-content: center; font-size: 19px; line-height: 1; }
+.coachav { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #E8B13A; display: flex; align-items: center; justify-content: center; font-size: 19px; line-height: 1; }
 .coachby { display: block; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; opacity: .75; margin-bottom: 1px; }
 .coachline.fb { background: #F3F5F7; color: #24313E; font-weight: 500; }
 .coachfb { min-height: 44px; border-radius: 10px; border: 2px solid #3A4654; background: #fff; color: #3A4654; font: inherit; font-weight: 700; cursor: pointer; }

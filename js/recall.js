@@ -234,7 +234,7 @@
   // shown whole and never recolored. No line art anywhere: old pages that saved a line-drawing name show the matching
   // sticker instead. Every fact without the learner's own picture gets a related sticker pulled from its words.
   const STK = (W.OB_STICKERS && W.OB_STICKERS.length) ? W.OB_STICKERS : [["lungs", "Lungs", 317, 320], ["stethoscope", "Stethoscope", 305, 320], ["thumbs-up", "Thumbs up", 207, 320],
-    ["star", "Star", 320, 315], ["otter-celebrate", "Otter celebrate", 253, 320], ["otter-face", "Otter face", 279, 320]].map(([id, label, w, h]) => ({ id, label, w, h, cat: "Stickers", words: [] }));
+    ["star", "Star", 320, 315], ["otter-celebrate", "Otter celebrate", 320, 320], ["otter-face", "Otter face", 320, 320]].map(([id, label, w, h]) => ({ id, label, w, h, cat: "Stickers", words: [] }));
   const ART = {}; STK.forEach((t) => { ART[t.id] = [t.id + ".webp", t.label, t.w, t.h]; });
   const OLD = { syringe: "syringe", kettle: "teapot", gauge: "stopwatch", layers: "books", bottle: "droplet", tube: "test-tube", bubble: "bubbles", wing: "wing",
     hourglass: "hourglass-done", runner: "person-running", lungs: "lungs", heart: "anatomical-heart", drop: "droplet", brain: "cloud", moon: "crescent-moon",

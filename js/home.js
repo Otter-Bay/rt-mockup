@@ -20,9 +20,11 @@
            sky: '<circle cx="335" cy="58" r="24" fill="#FFD9A0" opacity=".9"/><circle cx="335" cy="58" r="38" fill="#FFD9A0" opacity=".18"/>' + [[262, 26], [290, 16], [300, 38]].map(([x, y]) => `<path d="M${x - 8} ${y}q8-7 16 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>`).join("") },
   };
   const ROOT = ((document.querySelector('link[href*="home.css"]') || {}).href || "").replace(/css\/home\.css.*$/, "");
-  const PHOTO = { RRT: { src: ROOT + "images/brand/otter-rrt.jpg", alt: "A sea otter in the bay holding a wooden CRT/RRT sign" },
-                  SDS: { src: ROOT + "images/brand/otter-sds.jpg", alt: "A sleepy sea otter floating in the bay holding a wooden SDS sign" },
-                  CNA: { src: ROOT + "images/brand/otter-cna.jpg?v=3", alt: "A curious, playful sea otter in the bay holding a wooden CNA sign" } };
+  // The otter photos from the Master Brand Kit, one per app (Ken, Dec 21; they replaced the wooden-sign photos and the RPSGT cartoon).
+  const PHOTO = { RRT: { src: ROOT + "images/brand/home-rrt.jpg", alt: "A smiling sea otter looking up from the bay" },
+                  SDS: { src: ROOT + "images/brand/home-sds.jpg", alt: "A smiling sea otter floating on its back in the bay" },
+                  RPSGT: { src: ROOT + "images/brand/home-rpsgt.jpg", alt: "A smiling sea otter resting in the bay with its paws on its chest" },
+                  CNA: { src: ROOT + "images/brand/home-cna.jpg", alt: "A cheerful sea otter at the surface of the bay" } };
   const TH = THEMES[window.EXAM || "RRT"];
   const PH = PHOTO[window.EXAM || "RRT"];
   const themeVars = () => `--bay:${TH.bay};--tide:${TH.tide};--buoy:${TH.accent};--glass:${TH.glass};--mid:${TH.mid};--low:${TH.low};--accentInk:${TH.accentInk}`;
@@ -36,28 +38,6 @@
 
   const greet = () => { const h = new Date().getHours(); return h < 5 ? "Up late?" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 
-  // Swimming otter drawn to match the Otter Bay loading video (navy back, white face, closed-eye smile).
-  const OTTER = `<svg class="otter" viewBox="0 0 340 130" aria-hidden="true">
-  <g class="o-body">
-    <path d="M140 90c-8 9-6 17 6 20 9 2 16-2 14-8-1-5-9-7-12-12z" fill="#0B1F4F" opacity=".8"/>
-    <path d="M2 87C32 85 64 77 102 61 142 44 186 34 222 38c10 1 18 4 24 9l-24 39z" fill="#0B1F4F" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M210 88C212 72 222 56 236 47 246 38 262 33 277 37 290 41 300 50 307 57 313 59 316 62 315 66 313 71 302 74 291 76 279 79 270 83 264 88z" fill="#fff"/>
-    <path d="M256 70q8 5 18 3" stroke="#0B1F4F" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".35"/>
-    <path d="M241 44c-2-6 3-11 8-9 4 1 5 6 2 9" fill="#fff" stroke="#0B1F4F" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M272 50q5.5-5 11 0" stroke="#0B1F4F" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    <path d="M305 61c3-2 8-1 9 2 1 3-2 6-6 6-3 0-5-3-3-8z" fill="#0B1F4F"/>
-    <path d="M307 69q-1 4-7 5" stroke="#0B1F4F" stroke-width="2.1" fill="none" stroke-linecap="round"/>
-    <path d="M300 70l22 -3M300 72l22 5M298 74l17 10" stroke="#0B1F4F" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
-    <path d="M258 88c0-7 6-12 13-12 6 0 10 4 9 10" fill="#fff" stroke="#0B1F4F" stroke-width="2" stroke-linecap="round"/>
-    <path d="M266 80l1 4M272 79v4" stroke="#0B1F4F" stroke-width="1.4" stroke-linecap="round"/>
-  </g>
-  <g class="o-wake" fill="none" stroke="#fff" stroke-linecap="round">
-    <path d="M0 89c40-3 90-2 140 0s100 2 150 0c12-1 26-4 34-14" stroke-width="4"/>
-    <path d="M14 96c50-2 110-1 170 1s90 0 120-4" stroke-width="2.4" opacity=".8"/>
-    <path d="M40 104c60-2 120-1 180 1" stroke-width="1.6" opacity=".55"/>
-    <path d="M322 70c5-3 9-8 11-15M326 78c5-1 10-5 13-10" stroke-width="2.2" opacity=".9"/>
-  </g>
-</svg>`;
 
   function weekBars() {
     const out = [], now = new Date();
@@ -96,28 +76,13 @@
         ${PH ? `<section class="bay photo">
           <p class="hello">${greet()}</p>
           <h1>${TH.hi[answered ? 1 : 0]}</h1>
-          <figure class="hero"><img src="${PH.src}" alt="${PH.alt}" width="720" height="1072"></figure>
+          <figure class="hero"><img src="${PH.src}" alt="${PH.alt}" width="960" height="1024"></figure>
           <div class="today">
                 <p class="tl">${TH.app} practice</p>
                 <p class="tb">${answered ? `${next} new question${next === 1 ? "" : "s"}${rl ? ` and ${rl} from your review list` : ""}` : "Start with 10 questions to see where you stand"}</p>
                 <button type="button" class="obstart" data-act="go" data-v="quiz">${answered ? "Keep going" : "Start practicing"}</button>
               </div>
-        </section>` : `<section class="bay">
-          <svg class="sky" viewBox="0 0 390 100" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${TH.sky}</svg>
-          <p class="hello">${greet()}</p>
-          <h1>${TH.hi[answered ? 1 : 0]}</h1>
-          <div class="water">
-            <div class="raft">
-              <div class="today">
-                <p class="tl">${TH.app} practice</p>
-                <p class="tb">${answered ? `${next} new question${next === 1 ? "" : "s"}${rl ? ` and ${rl} from your review list` : ""}` : "Start with 10 questions to see where you stand"}</p>
-                <button type="button" class="obstart" data-act="go" data-v="quiz">${answered ? "Keep going" : "Start practicing"}</button>
-              </div>
-              ${OTTER}
-            </div>
-            <svg class="waves" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22c40-14 80 14 120 0s80-14 120 0 80 14 120 0 40-8 40-8v46H0z" style="fill:var(--tide)" opacity=".55"/><path d="M0 34c50-12 90 12 140 0s90-12 140 0 80 12 120 0v26H0z" style="fill:var(--bay)"/></svg>
-          </div>
-        </section>`}
+        </section>` : ""}
         <section class="obsec">
           <h2>Your exam</h2>
           <div class="exams">${EXAMS.map((e) => e.key === exam.key

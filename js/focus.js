@@ -179,7 +179,7 @@
     const top2 = tasks.filter((x) => x.att >= JUDGE && x.p != null && x.p < 0.9).slice(0, 2);
     if (WHY.touched && top2.length && top2.every((x) => picked.has(x.key))) pick.push(say("good", "Good mix: this covers the areas where practice should help your score most."));
     const m = pick.find(Boolean); if (!m) return "";
-    return `<div class="fwcoach" role="status"><span class="coachav" aria-hidden="true">🦦</span><p>${m.html}</p>${m.btn || ""}<button type="button" class="fwcx" data-m="${esc(m.id)}" aria-label="Dismiss this tip">×</button></div>`;
+    return `<div class="fwcoach" role="status"><img class="coachav" src="${((document.querySelector('link[href*="home.css"]') || {}).href || "").replace(/css\/home\.css.*$/, "")}images/brand/coach.webp" alt="" width="28" height="28"><p>${m.html}</p>${m.btn || ""}<button type="button" class="fwcx" data-m="${esc(m.id)}" aria-label="Dismiss this tip">×</button></div>`;
   }
   function tray() {
     const sel = SEL(); if (!sel.size) return "";

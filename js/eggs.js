@@ -41,7 +41,7 @@
     const img = document.querySelector(".bay.photo .hero img");
     if (img && E.hat) {
       const src = img.getAttribute("src") || "";
-      if (/otter-(rrt|sds|cna)\.jpg/.test(src) && !/-captain/.test(src)) { img.setAttribute("src", src.replace(/otter-(rrt|sds|cna)\.jpg(\?[^"]*)?/, "otter-$1-captain.jpg")); img.alt += ", wearing a captain's hat"; }
+      if (/home-(rrt|sds|rpsgt|cna)\.jpg/.test(src) && !/-captain/.test(src)) { img.setAttribute("src", src.replace(/home-(rrt|sds|rpsgt|cna)\.jpg(\?[^"]*)?/, "home-$1-captain.jpg")); img.alt += ", wearing a captain's hat"; }
     }
     const h1 = document.querySelector(".bay h1");
     if (h1 && E.legend && !document.querySelector(".oblegend")) {

@@ -243,7 +243,6 @@
 
   // ======================= Screen =======================
   const KEY = `obBin:${EXAM}`, DAY = 864e5;
-  // Party otter images still live under images/brand/. The Study List home button uses a list icon, not the arcade otter (the sign on that art still reads Memory Arcade).
   const IMG = ((document.querySelector('link[href*="voice.css"]') || {}).href || "").replace(/css\/voice\.css.*$/, "") + "images/brand/";
   const load = () => { try { return Object.assign({ cards: {}, streak: 0, lastDay: "", sound: true, badges: [], offset: 0 }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { cards: {}, streak: 0, lastDay: "", sound: true, badges: [], offset: 0 }; } };
   let B = load();
@@ -431,37 +430,24 @@
     save(); beep(win ? "win" : "no");
     if (win && G.right > 0 && G.wrong === 0) celebrate();
   }
-  // perfect score party (Ken, t148u to t153u): "Yes, perfect score!!!" bubble, fist pump, moonwalk still, confetti raining (t154u) and curly streamers (t183u), some in front of the otter but never over the face (t184u), 4.5 s at most; tap to skip
+  // Perfect score party (Ken): the approved photo-real otter clips (Dec 5 wide, Dec 19 tall), 6 seconds, muted, with the message drawn by the app.
+  // They replaced the cartoon fist pump and moonwalk on Dec 21. Tap to skip. With reduced motion, or if the clip can't play, a still photo shows.
   const YES = "Yes, perfect score!!!";
-  // streamers (Ken, t183u, t184u): curly wavy ribbons in random bright colors, fall from the top and flutter; the front set is clipped to the body, lower half and sides so the head stays clear
-  function streamers(front) {
-    const R = (a, b) => a + Math.random() * (b - a), pal = shuffle(["#E53935", "#FB8C00", "#FDD835", "#43A047", "#1E88E5", "#8E24AA", "#EC407A", "#00ACC1", "#7CB342"]);
-    const n = front ? 8 : 12;
-    return Array.from({ length: n }, (_, i) => {
-      const amp = R(7, 14), period = R(22, 40), len = front ? R(90, 150) : R(140, 220), w = R(6, 11), steps = 24;
-      let d = "";
-      for (let s = 0; s <= steps; s++) {
-        const y = (s / steps) * len, x = 16 + Math.sin((y / period) * Math.PI * 2) * amp;
-        d += (s ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
-      }
-      const x = front ? 12 + i * (58 / n) + R(0, 5) : (i * 41) % 100;
-      return `<i class="pstr" style="--x:${x.toFixed(1)}%;--d:${R(0, front ? 0.4 : 0.9).toFixed(2)}s;--t:${((front ? 2.4 : 2.2) + R(0, 0.8)).toFixed(2)}s;--dx:${R(-22, 22).toFixed(0)}px;--f:${R(0.5, 0.9).toFixed(2)}s;--c:${pal[i % pal.length]}"><svg viewBox="0 0 32 ${len.toFixed(0)}" width="${(w + 10).toFixed(0)}" height="${len.toFixed(0)}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--c)" stroke-width="${w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
-    }).join("");
-  }
   function celebrate() {
     const old = document.querySelector(".party"); if (old) old.remove();
     const still = W.matchMedia && W.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cols = ["#E53935", "#FB8C00", "#FDD835", "#43A047", "#1E88E5", "#8E24AA"];
+    const clip = IMG + (W.innerWidth > W.innerHeight ? "party-wide" : "party-tall");
     const el = document.createElement("div");
-    el.className = "party" + (still ? " still" : ""); el.setAttribute("role", "status"); el.setAttribute("aria-label", YES);
-    el.innerHTML = `<div class="pstage"><p class="pbubble">${YES}</p><img class="pyes" src="${IMG}otter-yes.webp" alt="" width="242" height="300">${still ? "" : `<img class="pmw" src="${IMG}otter-moonwalk.webp" alt="" width="202" height="300">`}</div>` +
-      (still ? "" : `<div class="pconf" aria-hidden="true">${Array.from({ length: 72 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 53) % 120) / 100}s;--t:${1.6 + (i % 5) * 0.25}s;--dx:${(i % 7) * 9 - 27}px;--w:${5 + (i % 4) * 2}px;--h:${8 + (i % 3) * 4}px;--f:${0.5 + (i % 4) * 0.15}s;--c:${cols[i % 6]}"></i>`).join("")}</div><div class="pstream" aria-hidden="true">${streamers()}</div><div class="pstream pstream-front" aria-hidden="true">${streamers(true)}</div>`) +
-      `<small class="pskip">Tap to continue</small>`;
-    const done = () => { el.classList.add("out"); setTimeout(() => el.remove(), 250); };
+    el.className = "party"; el.setAttribute("role", "status"); el.setAttribute("aria-label", YES);
+    el.innerHTML = (still ? `<img class="pclip" src="${clip}.jpg" alt="">` : `<video class="pclip" src="${clip}.mp4" poster="${clip}.jpg" autoplay muted playsinline></video>`) +
+      `<p class="pmsg">${YES}</p><small class="pskip">Tap to continue</small>`;
+    let gone = false;
+    const done = () => { if (gone) return; gone = true; el.classList.add("out"); setTimeout(() => el.remove(), 250); };
     el.addEventListener("click", done);
     document.body.appendChild(el);
-    if (!still) setTimeout(() => el.classList.add("mw"), 1800);
-    setTimeout(done, still ? 2600 : 4250);   // gone by 4.5 s, under Ken's 5 s cap (t154u)
+    const v = el.querySelector("video");
+    if (v) { v.muted = true; v.addEventListener("ended", done); const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    setTimeout(done, still ? 3000 : 9000);   // the clip closes itself at 6 s; this is the backstop for a slow connection
   }
   function nextFall() { const g = G; clearTimeout(g.timer); g.fallStart = Date.now(); g.dur = Math.max(3200, 6500 - g.streak * 350);
     g.timer = setTimeout(() => { if (G !== g || g.over) return; hit(false, "Too slow"); sortMiss(g, g.items[g.i]); render(); }, g.dur); }
