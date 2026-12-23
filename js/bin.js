@@ -40,7 +40,7 @@
         ["LAPLACE", "Pressure in a bubble = 2 × surface tension ÷ radius"], ["GRAHAM", "Diffusion rate is inversely proportional to the square root of gram molecular weight"],
         ["VENTURI", "A gradual widening after a narrowing restores pressure so a jet can entrain a second gas"], ["BERNOULLI", "As gas speeds up through a narrowing, its lateral pressure falls"],
         ["KELVIN", "Gas-law math uses temperature in ___ (°C + 273)"], ["SIXTEEN", "Halve an airway's radius and resistance goes up ___ times"]] },
-    abg: { cat: "Equations and numbers", rec: "blanks", use: "calc", boss: ["🐉", "The Acid Dragon"], icons: ["🧪", "💨", "🧁", "⚖️", "🫁", "🩸"], oxyIcons: ["➗", "🎈", "📏"], bIcons: ["🍋", "🌫️", "🧂", "🎚️", "🌬️", "❤️", "✖️", "➖", "📐"],
+    abg: { cat: "Equations and numbers", rec: "blanks", use: "calc", boss: ["🐦", "The Acid Gull"], icons: ["🧪", "💨", "🧁", "⚖️", "🫁", "🩸"], oxyIcons: ["➗", "🎈", "📏"], bIcons: ["🍋", "🌫️", "🧂", "🎚️", "🌬️", "❤️", "✖️", "➖", "📐"],
       words: [["WINTERS", "Formula for the expected PaCO2 in metabolic acidosis"], ["SHUNT", "The A–a gradient widens with V/Q mismatch, ___, or diffusion problems"], ["AGE", "The A–a gradient rises with ___"],
         ["NORMAL", "The A–a gradient in pure hypoventilation"], ["GRADIENT", "PAO2 − PaO2 = the A–a ___"], ["FORTYSEVEN", "Subtract this from PB in the PAO2 equation"],
         ["ANIONGAP", "Na+ − (Cl- + HCO3-)"], ["SEVEN", "Normal pH starts with ___ point three five"], ["HUNDRED", "PAO2 at sea level on room air is about one ___ mm Hg"]] },
@@ -48,7 +48,7 @@
   // Sleep examples (Ken, t126u to t129u): Build the Table row order is a per-card setting. order: true means the rows must go in
   // sequence (AHI runs normal to severe); otherwise any row label can go in any row and that row's cells must match it.
   // These two use only the table-style games; facts come from the ahi and staging cards (the short hallmarks are cut from the card text).
-  EX.ahi = { cat: "Classification, in order", rec: "table", useGame: "sort", order: true, simple: true, boss: ["🦛", "The Snore Hippo"], games: ["table", "match", "sort", "attack", "blanks", "bingo", "escape", "boss"],
+  EX.ahi = { cat: "Classification, in order", rec: "table", useGame: "sort", order: true, simple: true, boss: ["🦭", "The Snoring Seal"], games: ["table", "match", "sort", "attack", "blanks", "bingo", "escape", "boss"],
     icons: ["😴", "🙂", "😐", "😫"], bIcons: ["🟢", "🟡", "🟠", "🔴"], tones: [2, 1, 0, 4], swap: true };
   EX.staging = { cat: "Classification, any order", rec: "table", useGame: "blanks", simple: true, boss: ["🦉", "The Night Owl"], games: ["table", "match", "sort", "attack", "blanks", "bingo", "escape", "boss"],
     icons: ["☀️", "🥱", "🧵", "🌊", "👁️"], bIcons: ["👓", "〰️", "🌀", "🐋", "🪚"], tones: [2, 1, 0, 3, 4],
@@ -252,7 +252,7 @@
   const IMG = ((document.querySelector('link[href*="voice.css"]') || {}).href || "").replace(/css\/voice\.css.*$/, "") + "images/brand/";
   // Painted pieces for the games (Ken, Dec 23), cut from our own watercolor sheets: images/art. Falls back to nothing visible if a file is missing.
   const ART = IMG.replace("images/brand/", "images/art/"), art = (n, cls) => `<img class="gart ${cls || ""}" src="${ART}${n}.webp" alt="" draggable="false">`;
-  const BOSS = { "👾": "b-sprite", "🐙": "b-kraken", "🐉": "b-dragon", "🦛": "b-hippo", "🦉": "b-owl", "🐢": "b-turtle", "🦀": "b-crab" };
+  const BOSS = { "👾": "b-sprite", "🐙": "b-kraken", "🐦": "b-gull", "🦭": "b-seal", "🦉": "b-owl", "🐢": "b-turtle", "🦀": "b-crab" };
   const load = () => { try { return Object.assign({ cards: {}, streak: 0, lastDay: "", sound: true, badges: [], offset: 0 }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { cards: {}, streak: 0, lastDay: "", sound: true, badges: [], offset: 0 }; } };
   let B = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch (e) {} };
