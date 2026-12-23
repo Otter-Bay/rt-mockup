@@ -38,6 +38,8 @@
   };
   const ORDER = ["shanty", "chant", "rap", "nursery", "march", "counting", "call", "cheer"];
   const DEFAULT_STYLE = "shanty";
+  // Harbor Song: the painted look for the whole jingle section (Ken, Dec 23). Pictures in images/worlds and images/art; look in css/voice.css.
+  const ART = ((document.querySelector('link[href*="voice.css"]') || {}).href || "").replace(/css\/voice\.css.*$/, "") + "images/art/";
 
   // Fit advice (JINGLE_PLAN table), for these 8 styles. Advice only: every style stays tappable.
   const TYPES = { list: "a list of signs or items", numbers: "numbers and ranges", sequence: "steps in order", cause: "cause and effect",
@@ -387,11 +389,11 @@
     const good = (s) => FIT[s].good.includes(type), weak = (s) => !!FIT[s].weak[type];
     let h = `<section class="jplayer${opts.embedded ? " embedded" : ""}" id="askRes"><header class="jhead">${opts.embedded ? `<button type="button" class="jback" data-act="jclose">✕ Close</button>` : `<button type="button" class="jback" data-act="jback">‹ Sheet</button>`}<h2>Jingle</h2>
       <button type="button" class="jfav${Pk.fav ? " on" : ""}" data-act="jfav" aria-pressed="${!!Pk.fav}" aria-label="${Pk.fav ? "Remove from My jingles" : "Add to My jingles"}">${Pk.fav ? "★" : "☆"}</button></header>
-      <h3 class="jtitle">${esc(m.title)}</h3>
+      <div class="jscene"><h3 class="jtitle">${esc(m.title)}</h3></div>
       ${opts.embedded ? "" : `<div class="jlinks"><button type="button" data-act="jcard">Card</button><button type="button" data-act="jback">Recall map</button></div>`}`;
     const favs = Object.keys(PREFS).filter((x) => PREFS[x].fav && x !== k && (W.SCALES || {})[x]);
     if (favs.length && !opts.embedded) h += `<p class="jmy"><b>My jingles:</b> ${favs.map((x) => `<button type="button" data-act="jopen" data-k="${esc(x)}">${esc(W.SCALES[x].title)}</button>`).join("")}</p>`;
-    h += `<div class="jbody"><div class="jmain"><div class="jstyles"><p class="asklabel">Style <span>8 to choose from · more coming</span></p><div class="jchips">${ORDER.map((s) => `<button type="button" data-act="jstyle" data-v="${s}" class="${style === s ? "on" : ""}" aria-pressed="${style === s}">${esc(STYLES[s].name)}${good(s) ? ' <i class="ok" aria-label="good fit">✓</i>' : weak(s) ? ' <i class="warn" aria-label="may not fit">!</i>' : ""}</button>`).join("")}</div>`;
+    h += `<div class="jbody"><div class="jmain"><div class="jstyles"><p class="asklabel">Style <span>8 to choose from · more coming</span></p><div class="jstylegrid">${ORDER.map((s) => `<button type="button" data-act="jstyle" data-v="${s}" class="${style === s ? "on" : ""}" aria-pressed="${style === s}"><img src="${ART}j-${s}.webp" alt="" draggable="false">${esc(STYLES[s].name)}${good(s) ? ' <i class="ok" aria-label="good fit">✓</i>' : weak(s) ? ' <i class="warn" aria-label="may not fit">!</i>' : ""}</button>`).join("")}</div>`;
     if (good(style)) h += `<p class="jfit ok">Good fit for ${esc(TYPES[type])}. ${esc(fit.why)}</p>`;
     else if (weak(style)) { const alt = bestFor(type); h += `<p class="jfit warn">${esc(STYLES[style].name)} may not be the best fit for ${esc(TYPES[type])}. ${esc(fit.weak[type])} You decide. <button type="button" data-act="jstyle" data-v="${alt}">Try ${esc(STYLES[alt].name)}</button></p>`; }
     if (style === "nursery") { const T = (S().TUNES || {}), cur = (page.song && page.song.tune) || "twinkle"; h += `<div class="jtunes">${Object.entries(T).map(([v, t]) => `<button type="button" data-act="jtune" data-v="${v}" class="${cur === v ? "on" : ""}">${esc(t.name)}</button>`).join("")}</div>`; }
@@ -402,7 +404,7 @@
     const exs = EX[style] || [];
     h += `<p class="asklabel">3 examples you can use <span class="jdraft">${DRAFT}</span></p><div class="jexs">`;
     for (let i = 0; i < 3; i++) { const e = exs[i]; const on = P.ex && P.ex.style === style && P.ex.i === i;
-      h += e ? `<button type="button" class="jex${on ? " on" : ""}" data-act="jex" data-i="${i}"><b>♪ ${esc(e.t)}</b><small>${on && P.playing ? "Playing" : esc(e.n)}</small></button>` : `<div class="jex soon"><b>♪</b><small>Next batch</small></div>`; }
+      h += e ? `<button type="button" class="jex${on ? " on" : ""}" data-act="jex" data-i="${i}"><b>${esc(e.t)}</b><small>${on && P.playing ? "Playing" : esc(e.n)}</small></button>` : `<div class="jex soon"><b>♪</b><small>Next batch</small></div>`; }
     h += `</div>`;
     if (P.ex) h += `<p class="jexnote">Playing an example. <button type="button" data-act="jmine">Back to my song</button></p>`;
     // the fact tray and the song's parts (drag, or tap a fact then tap a line)

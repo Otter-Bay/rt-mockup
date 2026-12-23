@@ -250,6 +250,9 @@
   // ======================= Screen =======================
   const KEY = `obBin:${EXAM}`, DAY = 864e5;
   const IMG = ((document.querySelector('link[href*="voice.css"]') || {}).href || "").replace(/css\/voice\.css.*$/, "") + "images/brand/";
+  // Painted pieces for the games (Ken, Dec 23), cut from our own watercolor sheets: images/art. Falls back to nothing visible if a file is missing.
+  const ART = IMG.replace("images/brand/", "images/art/"), art = (n, cls) => `<img class="gart ${cls || ""}" src="${ART}${n}.webp" alt="" draggable="false">`;
+  const BOSS = { "👾": "b-sprite", "🐙": "b-kraken", "🐉": "b-dragon", "🦛": "b-hippo", "🦉": "b-owl", "🐢": "b-turtle", "🦀": "b-crab" };
   const load = () => { try { return Object.assign({ cards: {}, streak: 0, lastDay: "", sound: true, badges: [], offset: 0 }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { cards: {}, streak: 0, lastDay: "", sound: true, badges: [], offset: 0 }; } };
   let B = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch (e) {} };
@@ -557,7 +560,7 @@
     odd: `<div class="gdb q"><p>Which one does not belong?</p><div class="gdb-opts four"><em>Pink all over</em><em>Pulse over 100</em><em class="ok">Limp muscle tone</em><em>Strong cry</em></div></div>`,
     sort: `<div class="gdb sort"><div class="gdb-fall"><u>Body pink, extremities blue</u></div><div class="gdb-opts"><em>Scores 0</em><em class="ok">Scores 1</em></div></div>`,
     bingo: `<div class="gdb bingo"><p class="cl">The call: Appearance that scores 2</p><div class="gdb-bing"><em>Pulse &lt; 100</em><em class="ok">Pink all over</em><em>Limp</em></div></div>`,
-    escape: `<div class="gdb q"><p>🔒 A lock opens when you name the 2-point appearance.</p><div class="gdb-opts"><em>Blue all over</em><em class="ok">Pink all over</em></div></div>`,
+    escape: `<div class="gdb q"><p>${art("lock", "sm")} A lock opens when you name the 2-point appearance.</p><div class="gdb-opts"><em>Blue all over</em><em class="ok">Pink all over</em></div></div>`,
     boss: `<div class="gdb boss"><div class="gdb-hp"><i></i></div><p>Beat the boss: Appearance that scores 2?</p><div class="gdb-opts"><em>Blue all over</em><em class="ok">Pink all over</em></div></div>`,
     attack: `<div class="gdb attack"><div class="gdb-field"><u>Pink all over</u></div><div class="gdb-opts cans"><em>Scores 0</em><em class="ok">Scores 2</em></div></div>`
   };
@@ -630,7 +633,7 @@
       const pw = [g.slow > now ? "⏱" : "", g.freeze > now ? "❄" : "", g.shield ? "🛡" : ""].join(" ");
       h += `<div class="gatkbar"><span>${"❤️".repeat(Math.max(0, g.hearts))}${"🤍".repeat(Math.max(0, 3 - g.hearts))}</span><span>Wave ${Math.min(g.wave, 3)} of 3</span><span class="gcombo${g.combo >= 3 ? " hot" : ""}">×${1 + Math.floor(g.combo / 3)} combo ${g.combo}</span><span>${pw}</span></div>`;
       h += `<div class="gfield${g.shake && now - g.shake < 350 ? " shake" : ""}${g.freeze > now ? " frozen" : ""}${g.slow > now ? " slowmo" : ""}" style="animation-delay:-${now - (g.shake || 0)}ms">`;
-      h += g.blocks.map((b) => `<button type="button" class="gab${b.boss ? " boss" : ""}${g.sel === b.id ? " sel" : ""}" data-act="bgasel" data-v="${b.id}" style="left:${b.x}%;top:${b.y * 0.82}%">${b.boss ? `<em>${D.E.boss[0]} ${esc(D.E.boss[1])} ${"♥".repeat(b.hp)}</em>` : ""}${dropIcon(b.it) ? `<i>${dropIcon(b.it)}</i>` : ""}<small>${esc(dropText(b.it))}</small></button>`).join("");
+      h += g.blocks.map((b) => `<button type="button" class="gab${b.boss ? " boss" : ""}${g.sel === b.id ? " sel" : ""}" data-act="bgasel" data-v="${b.id}" style="left:${b.x}%;top:${b.y * 0.82}%">${b.boss ? `<em>${art(BOSS[D.E.boss[0]] || "b-sprite", "sm")} ${esc(D.E.boss[1])} ${"♥".repeat(b.hp)}</em>` : ""}${dropIcon(b.it) ? `<i>${dropIcon(b.it)}</i>` : ""}<small>${esc(dropText(b.it))}</small></button>`).join("");
       h += g.fx.map((e) => e.k === "shot" ? `<i class="gshot${e.ok ? "" : " bad"}" style="--fx:${(e.j + 0.5) / n * 100}%;--tx:${e.x + 21}%;--ty:${e.y * 0.82 + 4}%;animation-delay:-${now - e.t0}ms"></i>`
         : Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 6.283; return `<i class="gpart" style="left:${e.x + 21}%;top:${e.y * 0.82 + 4}%;--dx:${Math.round(Math.cos(a) * 46)}px;--dy:${Math.round(Math.sin(a) * 46)}px;background:${e.tone != null ? TC[e.tone] : "#FFD54F"};animation-delay:-${now - e.t0}ms"></i>`; }).join("")).join("");
       h += `<div class="gground"></div></div><div class="gcannons" style="grid-template-columns: repeat(${n}, 1fr)">${g.cols.map((t, j) => { const d = dm[t]; return `<button type="button" class="gcan${d && d.tone != null ? " tone" + d.tone : ""}${g.wait && g.wait.col === j ? " right" : ""}" data-act="bgafire" data-v="${j}" ${g.wait ? "disabled" : ""}><b>${j + 1}</b>${d && d.icon ? `<i>${d.icon}</i>` : ""}<span>${esc(t)}</span></button>`; }).join("")}</div>
@@ -640,11 +643,11 @@
       h += `<div class="gcall"><small>The call</small><b>${call.icon ? call.icon + " " : ""}${esc(call.a)}</b></div><div class="gbingo">${g.board.map((p, i) => `<button type="button" class="gbc${p.tone != null ? " tone" + p.tone : ""}${g.stamped.includes(i) ? " st" : ""}${g.fb && g.fb.i === i && !g.fb.ok ? " shake" : ""}${g.wait && g.calls[g.i] === i ? " right" : ""}" data-act="bgbingo" data-i="${i}" ${g.stamped.includes(i) ? "disabled" : ""}>${p.bicon ? `<i>${p.bicon}</i>` : ""}<span>${esc(p.b)}</span>${g.stamped.includes(i) ? '<em aria-hidden="true">★</em>' : ""}</button>`).join("")}</div>${fbBar()}${waitBox()}`;
     } else if (g.game === "escape") {
       const q = g.qs[g.open];
-      h += `<div class="gdoor"><div class="glocks">${g.qs.map((_, i) => `<span class="${i < g.open ? "open" : i === g.open ? "cur" : ""}${g.fb && !g.fb.ok && i === g.open ? " shake" : ""}">${i < g.open ? "🔓" : "🔒"}</span>`).join("")}</div><p>🗝️ Keys left: <b>${"🗝️".repeat(g.keys) || "none"}</b></p></div>
+      h += `<div class="gdoor"><div class="glocks">${g.qs.map((_, i) => `<span class="${i < g.open ? "open" : i === g.open ? "cur" : ""}${g.fb && !g.fb.ok && i === g.open ? " shake" : ""}">${art(i < g.open ? "lock-open" : "lock")}</span>`).join("")}</div><p class="gkeysleft">Keys left: <b aria-label="${g.keys}">${art("key", "sm").repeat(g.keys) || "none"}</b></p></div>
         <div class="gcard"><p class="gq">${esc(q.p)}</p></div>${mc(q.o, "bgpick", { noTone: /scores \d/.test(q.p) })}${fbBar()}${waitBox()}${calcBox()}`;
     } else if (g.game === "boss") {
       const q = g.qs[g.i % g.qs.length], [ic, nm] = D.E.boss;
-      h += `<div class="gboss"><div class="gbossme${g.fb && g.fb.ok ? " hurt" : ""}" data-n="${g.fb ? g.fb.n : 0}">${ic}</div><b>${nm}</b><div class="ghp"><i style="width:${g.hp}%"></i></div><small>${g.hp} HP</small>
+      h += `<div class="gboss"><div class="gbossme${g.fb && g.fb.ok ? " hurt" : ""}" data-n="${g.fb ? g.fb.n : 0}">${art(BOSS[ic] || "b-sprite")}</div><b>${nm}</b><div class="ghp"><i style="width:${g.hp}%"></i></div><small>${g.hp} HP</small>
         <p class="ghearts">You: ${"❤️".repeat(g.hearts)}${"🤍".repeat(3 - g.hearts)}</p></div><div class="gcard${g.fb && !g.fb.ok ? " shake" : ""}"><p class="gq">${esc(q.p)}</p></div>${mc(q.o, "bgpick", { noTone: /scores \d/.test(q.p) })}${fbBar()}${waitBox()}${calcBox()}`;
     }
     return h;
@@ -713,7 +716,7 @@
         h += grouped(cards);
       }
     }
-    if (done.length) h += `<p class="asklabel">Mastered</p><p class="ghelp">${done.map(([k]) => "🏅 " + esc(W.SCALES[k].title)).join("<br>")}</p>`;
+    if (done.length) h += `<p class="asklabel">Mastered</p><p class="ghelp">${done.map(([k]) => `<span class="gmast">${W.OB_WORLDS.badge(k)}${esc(W.SCALES[k].title)}</span>`).join("")}</p>`;
     const live = cards.map(([k]) => k);
     h += `<details class="binimport"><summary>Have a list from a vetting page?</summary>
       <p class="ghelp">Paste the code (it starts with OBARC1:) or a list of topic keys, then tap Import. Topics already in your Study List stay as they are.</p>
@@ -729,13 +732,13 @@
       <button type="button" class="gbig" data-act="binhome">Back to Study List</button>`;
     const has = W.OB_WORLDS.got()[W.OB_WORLDS.id(k)];
     return `${W.OB_WORLDS.banner(k)}<div class="whead">${W.OB_WORLDS.badge(k, has ? "" : "dim")}<p class="ghelp">Every game uses the same card: <b>${esc(W.SCALES[k].title)}</b>. Right answers light the path. ${has ? "<b>Badge earned.</b>" : "A perfect round in any game earns the badge."}</p></div><div class="ggal">
-      ${GAMES.filter(([g]) => !E.games || E.games.includes(g)).map(([g, , ic, d]) => `<button type="button" class="ggame" data-act="binplay" data-g="${g}" data-k="${k}"><i>${ic}</i><b>${esc(gameName(g, k))}</b><small>${esc(d)}</small>${g === E.rec ? '<em>Best to recall</em>' : g === E.use ? '<em>Best to use it</em>' : ""}${B.cards[k] && B.cards[k].best[g] ? `<u>Best ${B.cards[k].best[g]}</u>` : ""}</button>`).join("")}</div>`;
+      ${GAMES.filter(([g]) => !E.games || E.games.includes(g)).map(([g, , , d]) => `<button type="button" class="ggame" data-act="binplay" data-g="${g}" data-k="${k}"><i>${art("g-" + g)}</i><b>${esc(gameName(g, k))}</b><small>${esc(d)}</small>${g === E.rec ? '<em>Best to recall</em>' : g === E.use ? '<em>Best to use it</em>' : ""}${B.cards[k] && B.cards[k].best[g] ? `<u>Best ${B.cards[k].best[g]}</u>` : ""}</button>`).join("")}</div>`;
   }
   function winView() {
     const s = SESSION.done;
-    return `<div class="gres win"><p class="gbadge">${SESSION.badge ? SESSION.badge[1] : "🔥"}</p><h2>Session done!</h2>${SESSION.badge ? `<p class="gmoved">New badge: ${esc(SESSION.badge[2])}</p>` : `<p class="gmoved">Streak kept: ${B.streak} day${B.streak === 1 ? "" : "s"}</p>`}<p class="gnums"><span><b>${s.cards}</b>cards</span><span><b>${s.points}</b>points</span><span><b>🔥 ${B.streak}</b>day streak</span></p>
+    return `<div class="gres win">${art(SESSION.badge ? "streak-" + SESSION.badge[0] : "otter-lantern", "win")}<h2>Session done!</h2>${SESSION.badge ? `<p class="gmoved">New badge: ${esc(SESSION.badge[2])}</p>` : `<p class="gmoved">Streak kept: ${B.streak} day${B.streak === 1 ? "" : "s"}</p>`}<p class="gnums"><span><b>${s.cards}</b>cards</span><span><b>${s.points}</b>points</span><span><b>🔥 ${B.streak}</b>day streak</span></p>
       <p class="ghelp">Short and done. Come back tomorrow to keep your streak; quick checks come back at 1, 7 and 30 days.</p>
-      <div class="stconfetti" aria-hidden="true">${Array.from({ length: 30 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 0.08}s;--c:${["#C62828", "#E65100", "#B08900", "#2E7D32", "#1565C0", "#6A1B9A"][i % 6]}"></i>`).join("")}</div>
+      <div class="stconfetti" aria-hidden="true">${Array.from({ length: 30 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 0.08}s;--c:${["#dca83e", "#1f7a78", "#e08a6d", "#ffd873", "#8fc7bd", "#b9a5cf"][i % 6]}"></i>`).join("")}</div>
       <button type="button" class="gbig" data-act="binhome">Back to Study List</button></div>`;
   }
   function page() {

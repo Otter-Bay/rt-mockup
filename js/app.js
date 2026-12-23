@@ -98,7 +98,7 @@ function render() {
       <div class="row"><button type="button" class="btn grey" data-act="go" data-v="stats">See your progress</button><button type="button" class="btn" data-act="buildask">Start a new set</button></div>
       <p style="margin:0;font-size:14px;color:var(--muted)">Review any question to see the answer and rationale, or to report a problem.</p>
       <ol class="rlist">${S.set.map((qx, i) => { const q = QS[qx], r = S.run[i], ok = r.sel === q.ans; return `<li><span class="mark ${ok ? "ok" : "no"}" aria-label="${ok ? "Correct" : "Incorrect"}">${ok ? ICON.ok : ICON.no}</span>
-        <span class="info"><b>${q.id}</b>Your answer ${r.sel} · Correct ${q.ans}${RL[q.id] ? `<br><span class="badge">On review list</span>` : ""}</span><button type="button" class="btn grey" data-act="review" data-i="${i}">Review</button></li>`; }).join("")}</ol>
+        <span class="info"><b>${q.id}</b>${r.sel ? `Your answer ${r.sel}` : "Not answered"} · Correct ${q.ans}${RL[q.id] ? `<br><span class="badge">On review list</span>` : ""}</span><button type="button" class="btn grey" data-act="review" data-i="${i}">Review</button></li>`; }).join("")}</ol>
       <div class="row"><button type="button" class="btn grey" data-act="go" data-v="stats">See your progress</button><button type="button" class="btn" data-act="buildask">Start a new set</button></div></div></div>`;
   } else {
     const q = Q(), c = cur(), rev = revealed();
