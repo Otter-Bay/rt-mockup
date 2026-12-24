@@ -55,7 +55,7 @@
     short: ["Alpha (8–13 Hz) over the occipital region in more than half the epoch", "Alpha replaced by low-amplitude 4–7 Hz activity", "K-complex (not tied to an arousal) or sleep spindle (11–16 Hz, 0.5 s or more)",
       "Slow-wave activity (0.5–2 Hz, 75 µV or more, frontal) in more than 20% of the epoch", "Low-amplitude mixed-frequency EEG, rapid eye movements, lowest chin tone"] };
   // Nurse aide examples (Dec 21): the CNA app had no games of its own. Two columns from each card, so the table-style games fit.
-  EX.positions = { cat: "Words and meanings", rec: "match", useGame: "blanks", simple: true, boss: ["🐢", "The Slipping Pillow"], games: ["table", "match", "blanks", "bingo", "escape", "boss"],
+  EX.positions = { cat: "Words and meanings", rec: "match", useGame: "blanks", simple: true, boss: ["⭐", "The Sprawling Starfish"], games: ["table", "match", "blanks", "bingo", "escape", "boss"],
     icons: ["🛏️", "🍽️", "📖", "😌", "↪️", "🩺", "⬇️"], bIcons: ["📐", "📈", "📉", "➖", "🧍", "🦵", "🔽"], tones: [2, 1, 0, 3, 4, 1, 0] };
   EX.rom = { cat: "Words and meanings", rec: "match", useGame: "blanks", simple: true, boss: ["🦀", "The Stiff Crab"], games: ["table", "match", "blanks", "bingo", "escape", "boss"],
     icons: ["💪", "📏", "👐", "🤲", "🔄", "🦶", "🩰"], bIcons: ["↩️", "➡️", "↔️", "🎯", "🌀", "⬆️", "⬇️"], tones: [2, 1, 0, 3, 4, 1, 0] };
@@ -252,7 +252,8 @@
   const IMG = ((document.querySelector('link[href*="voice.css"]') || {}).href || "").replace(/css\/voice\.css.*$/, "") + "images/brand/";
   // Painted pieces for the games (Ken, Dec 23), cut from our own watercolor sheets: images/art. Falls back to nothing visible if a file is missing.
   const ART = IMG.replace("images/brand/", "images/art/"), art = (n, cls) => `<img class="gart ${cls || ""}" src="${ART}${n}.webp" alt="" draggable="false">`;
-  const BOSS = { "🟣": "b-urchin", "🐙": "b-kraken", "🐦": "b-gull", "🦭": "b-seal", "🦅": "b-osprey", "🐢": "b-turtle", "🦀": "b-crab" };
+  const hearts = (n) => { n = Math.max(0, n); return `<span class="ghrt" role="img" aria-label="${n} of 3 lives left">${art("scallop", "sm").repeat(n)}${art("scallop", "sm gone").repeat(Math.max(0, 3 - n))}</span>`; };   // lives are scallop shells (Ken, Dec 23)
+  const BOSS = { "🟣": "b-urchin", "🐙": "b-kraken", "🐦": "b-gull", "🦭": "b-seal", "🦅": "b-osprey", "⭐": "b-star", "🦀": "b-crab" };
   const load = () => { try { return Object.assign({ cards: {}, streak: 0, lastDay: "", sound: true, badges: [], offset: 0 }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { cards: {}, streak: 0, lastDay: "", sound: true, badges: [], offset: 0 }; } };
   let B = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch (e) {} };
@@ -378,10 +379,12 @@
     const btn = flagSet([k]);
     return h.replace('<button type="button" class="btn" data-act="scaleclose" style="width:100%">Back to questions</button>', btn + '<button type="button" class="btn" data-act="scaleclose" style="width:100%">Back to questions</button>');
   };
-  // home: the Study List button
-  const LISTICON = '<svg class="listico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>';
+  // example topics that belong to each exam (Dec 23: the CNA app used to offer gas laws and sleep stages)
+  const SEEDS = { RRT: [["apgar", 2], ["gaslaws", 1], ["abg", 3]], SDS: [["staging", 2], ["ahi", 2]], RPSGT: [["staging", 2], ["ahi", 2]], CNA: [["positions", 2], ["rom", 1]] };
+  // home: the Study List button, on a painted map so students can see where the guides and games are (Ken, Dec 23)
+  const FACE = { RRT: "abg", SDS: "staging", RPSGT: "hypopnea", CNA: "positions" };
   const way = () => { const n = Object.values(B.cards).filter((c) => !c.mastered).length;
-    return `<button type="button" class="way binway listway" data-act="binopen" aria-label="Study List${n ? `, ${n} saved` : ""}">${LISTICON}<span class="arctext"><b>Study List</b><span>${n ? `${n} topic${n === 1 ? "" : "s"} saved · pick a style` : "Save a topic, then pick how to study it"}</span></span>${n ? `<span class="listbadge">${n}</span>` : ""}</button>`; };
+    return `<button type="button" class="way binway listway painted" style="--wm:url(${W.OB_WORLDS.ROOT}${W.OB_WORLDS.id(FACE[W.EXAM] || "abg")}-map.webp)" data-act="binopen" aria-label="Study guides and games: your Study List${n ? `, ${n} saved` : ""}"><span class="arctext"><b>Study guides and games</b><span>${n ? `${n} topic${n === 1 ? "" : "s"} on your Study List` : "Painted guides, games and jingles for each topic"}</span></span>${n ? `<span class="listbadge">${n}</span>` : ""}</button>`; };
 
   // ---------- sound (optional) ----------
   let AC = null;
@@ -478,7 +481,7 @@
     const down = g.blocks.find((b) => b.y >= 100);
     if (down) { g.blocks = g.blocks.filter((b) => b !== down); if (down.boss) g.bossOut = false;
       if (g.shield) { g.shield = false; g.fb = { ok: true, msg: "🛡 Your shield took that one", n: (g.fb ? g.fb.n : 0) + 1 }; }
-      else { g.hearts--; g.combo = 0; g.shake = now; hit(false, "It landed! −1 ❤"); g.wait = { a: g.cols[down.it.col], why: dropText(down.it), col: down.it.col, go: () => { if (g.hearts <= 0) finish(false); } }; } }
+      else { g.hearts--; g.combo = 0; g.shake = now; hit(false, "It landed! You lost a shell."); g.wait = { a: g.cols[down.it.col], why: dropText(down.it), col: down.it.col, go: () => { if (g.hearts <= 0) finish(false); } }; } }
     g.fx = g.fx.filter((e) => now - e.t0 < 700);
   }
   function atkPower(g, now) {
@@ -516,7 +519,7 @@
   function sortNext(g) { g.i++; if (g.i >= g.n) finish(true); else nextFall(); }
 
   // ---------- views ----------
-  const hud = () => `<div class="ghud"><span class="gsc" aria-label="Score">⭐ ${G.score}</span><span class="gstk${G.streak >= 3 ? " hot" : ""}" aria-label="Streak">🔥 ${G.streak}</span>${G.game === "boss" ? "" : `<span class="gpr">${Math.min(G.i + (/^(table|match|crossword)$/.test(G.game) ? 0 : 1), G.n)} / ${G.n}</span>`}
+  const hud = () => `<div class="ghud"><span class="gsc" aria-label="Score">${art("sanddollar", "sm")} ${G.score}</span><span class="gstk${G.streak >= 3 ? " hot" : ""}" aria-label="Streak">${art("kelp", "sm")} ${G.streak}</span>${G.game === "boss" ? "" : `<span class="gpr">${Math.min(G.i + (/^(table|match|crossword)$/.test(G.game) ? 0 : 1), G.n)} / ${G.n}</span>`}
     <button type="button" class="atkq" data-act="bgdemohelp" aria-label="How to play">?</button><button type="button" class="gsnd" data-act="binsound" aria-label="Sound ${B.sound ? "on" : "off"}">${B.sound ? "🔊" : "🔇"}</button></div>`;
   const fbBar = () => G.wait && G.wait.a != null ? "" : G.fb ? `<p class="gfb ${G.fb.ok ? "ok" : "no"}" role="status" data-n="${G.fb.n}">${G.fb.ok ? "✓ " + (G.fb.msg || pick(["Nice!", "Yes!", "Got it!", "Sharp!"])) : "✗ " + esc(G.fb.msg || "Not quite")}</p>` : `<p class="gfb"></p>`;
   // shared answer buttons: a picture and color from the card when it has one; after an answer they lock, the right one turns green
@@ -548,7 +551,7 @@
     sort: ["A fact falls from the top.", "Tap the column it belongs in before it lands.", "A miss pauses the game so you can read the answer."],
     bingo: ["Watch the call at the top.", "Stamp the matching square on your card.", "Get a line to win."],
     escape: ["Each right answer opens a lock.", "Tap the answer that fits.", "A miss costs a key, so read carefully."],
-    boss: ["Right answers knock down the boss's health.", "Tap the answer that fits the card.", "You have 3 hearts. Beat the boss before they run out."],
+    boss: ["Right answers knock down the boss's health.", "Tap the answer that fits the card.", "You have 3 shells, and a wrong answer costs one. Beat the boss before they run out."],
     attack: ["Facts fall toward the red line. Don't let them land.", "Tap the launcher that matches the fact, or press its number.", "A miss or a landing costs a heart and shows the answer until Next."]
   };
   const DEMO_BOARD = {
@@ -631,7 +634,7 @@
     } else if (g.game === "attack") {
       const now = Date.now(), n = g.cols.length, dm = D.deco || {}, TC = ["#E53935", "#FB8C00", "#43A047", "#1E88E5", "#8E24AA"];
       const pw = [g.slow > now ? "⏱" : "", g.freeze > now ? "❄" : "", g.shield ? "🛡" : ""].join(" ");
-      h += `<div class="gatkbar"><span>${"❤️".repeat(Math.max(0, g.hearts))}${"🤍".repeat(Math.max(0, 3 - g.hearts))}</span><span>Wave ${Math.min(g.wave, 3)} of 3</span><span class="gcombo${g.combo >= 3 ? " hot" : ""}">×${1 + Math.floor(g.combo / 3)} combo ${g.combo}</span><span>${pw}</span></div>`;
+      h += `<div class="gatkbar">${hearts(g.hearts)}<span>Wave ${Math.min(g.wave, 3)} of 3</span><span class="gcombo${g.combo >= 3 ? " hot" : ""}">×${1 + Math.floor(g.combo / 3)} combo ${g.combo}</span><span>${pw}</span></div>`;
       h += `<div class="gfield${g.shake && now - g.shake < 350 ? " shake" : ""}${g.freeze > now ? " frozen" : ""}${g.slow > now ? " slowmo" : ""}" style="animation-delay:-${now - (g.shake || 0)}ms">`;
       h += g.blocks.map((b) => `<button type="button" class="gab${b.boss ? " boss" : ""}${g.sel === b.id ? " sel" : ""}" data-act="bgasel" data-v="${b.id}" style="left:${b.x}%;top:${b.y * 0.82}%">${b.boss ? `<em>${art(BOSS[D.E.boss[0]] || "b-urchin", "sm")} ${esc(D.E.boss[1])} ${"♥".repeat(b.hp)}</em>` : ""}${dropIcon(b.it) ? `<i>${dropIcon(b.it)}</i>` : ""}<small>${esc(dropText(b.it))}</small></button>`).join("");
       h += g.fx.map((e) => e.k === "shot" ? `<i class="gshot${e.ok ? "" : " bad"}" style="--fx:${(e.j + 0.5) / n * 100}%;--tx:${e.x + 21}%;--ty:${e.y * 0.82 + 4}%;animation-delay:-${now - e.t0}ms"></i>`
@@ -648,7 +651,7 @@
     } else if (g.game === "boss") {
       const q = g.qs[g.i % g.qs.length], [ic, nm] = D.E.boss;
       h += `<div class="gboss"><div class="gbossme${g.fb && g.fb.ok ? " hurt" : ""}" data-n="${g.fb ? g.fb.n : 0}">${art(BOSS[ic] || "b-urchin")}</div><b>${nm}</b><div class="ghp"><i style="width:${g.hp}%"></i></div><small>${g.hp} HP</small>
-        <p class="ghearts">You: ${"❤️".repeat(g.hearts)}${"🤍".repeat(3 - g.hearts)}</p></div><div class="gcard${g.fb && !g.fb.ok ? " shake" : ""}"><p class="gq">${esc(q.p)}</p></div>${mc(q.o, "bgpick", { noTone: /scores \d/.test(q.p) })}${fbBar()}${waitBox()}${calcBox()}`;
+        <p class="ghearts">You: ${hearts(g.hearts)}</p></div><div class="gcard${g.fb && !g.fb.ok ? " shake" : ""}"><p class="gq">${esc(q.p)}</p></div>${mc(q.o, "bgpick", { noTone: /scores \d/.test(q.p) })}${fbBar()}${waitBox()}${calcBox()}`;
     }
     return h;
   }
@@ -697,7 +700,7 @@
     if (W.OB_GUIDES) h += W.OB_GUIDES.door();
     if (LIST_MSG) { h += `<p class="binmsg" role="status">${esc(LIST_MSG)}</p>`; LIST_MSG = ""; }
     if (!cards.length) h += `<div class="binempty"><p><b>Your Study List is empty.</b> Tap <b>Add to Study List</b> after you answer a question, on an Ask answer, or on an info or study page. You’ll choose how to study it here — a picture, a jingle, flashcards, or a game.</p>
-      <button type="button" class="gbig" data-act="binseed">Try a few examples</button><p class="ghelp">Apgar, Gas laws, Blood gas normals, AHI severity, and sleep stages.</p></div>`;
+      <button type="button" class="gbig" data-act="binseed">Try a few examples</button><p class="ghelp">${(SEEDS[W.EXAM] || SEEDS.RRT).map(([k]) => esc(W.SCALES[k] ? W.SCALES[k].title : k)).join(" · ")}</p></div>`;
     else {
       const hasFocusSet = !!focusIds.length;
       const tabs = hasFocusSet ? `<div class="bintabs" role="tablist" aria-label="Study List view">
@@ -814,7 +817,7 @@
     binback: () => { if (G) clearTimeout(G.timer); if (VIEW === "game" || VIEW === "gallery" || VIEW === "win") { VIEW = "bin"; G = null; SESSION = null; } else S.page = "home"; },
     binhome: () => { VIEW = "bin"; SESSION = null; },
     // the three examples start at different steps so the mockup shows each one (Apgar's study page counts as made)
-    binseed: () => { [["apgar", 2], ["gaslaws", 1], ["abg", 3], ["ahi", 2], ["staging", 2]].forEach(([k, st]) => { if (W.SCALES[k]) { addCard(k); B.cards[k].step = st; tagItem(k); } }); save(); },
+    binseed: () => { (SEEDS[W.EXAM] || SEEDS.RRT).forEach(([k, st]) => { if (W.SCALES[k]) { addCard(k); B.cards[k].step = st; tagItem(k); } }); save(); },
     binday: () => { B.offset = (B.offset || 0) + 1; save(); },
     binsound: () => { B.sound = !B.sound; save(); },
     bincont: (b) => { SESSION = null; runCard(b.dataset.k); },

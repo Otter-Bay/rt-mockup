@@ -28,6 +28,7 @@
   const TH = THEMES[window.EXAM || "RRT"];
   const PH = PHOTO[window.EXAM || "RRT"];
   const themeVars = () => `--bay:${TH.bay};--tide:${TH.tide};--buoy:${TH.accent};--glass:${TH.glass};--mid:${TH.mid};--low:${TH.low};--accentInk:${TH.accentInk}`;
+  window.OB_APPCOLORS = TH;
   const topbar = () => `<header class="obtop"><span class="wm">${TH.app}<small>by Otter Bay Labs</small></span><button type="button" class="obgear" data-act="settings" aria-label="Settings">${ICON.gear}</button></header>`;
   const DAY = (d) => d.toISOString().slice(0, 10);
   const LOG = load("dayLog", {});                       // { "2026-10-25": answered count }

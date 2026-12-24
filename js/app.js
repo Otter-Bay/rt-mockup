@@ -77,6 +77,10 @@ function render() {
   const draftVal = draft ? draft.value : "";
   let h = "";
   const exam = S.mode === "exam";
+  // Practice wears each app's own colors; Exam mode stays plain like the real test (Ken, Dec 23)
+  const T = window.OB_APPCOLORS, themed = !!T && !(exam && S.page === "quiz");
+  phone.classList.toggle("themed", themed); document.documentElement.classList.toggle("obthemed", themed);
+  if (T) [["bay", T.bay], ["buoy", T.accent], ["glass", T.glass], ["accentInk", T.accentInk]].forEach(([k, v]) => document.documentElement.style.setProperty("--t-" + k, v));
   const PAGE = window.PAGES && window.PAGES[S.page];
   if (!PAGE) h += `<div class="appbar">${window.PAGES && window.PAGES.home ? `<button type="button" class="homebtn" data-act="go" data-v="home" aria-label="Home">${window.APP_LABEL || "RRT"}</button>` : `<b>${window.APP_LABEL || "RRT"}</b>`}<span class="mode ${exam ? "exam" : S.mode === "flash" ? "flash" : ""}">${exam ? "Exam <span id=\"timer\">" + fmt((S.results ? S.finishedMs : Date.now() - S.started)) + "</span>" : S.mode === "flash" ? "Flashcards" : "Study"}</span>
     ${window.OB_QPICK && S.page === "quiz" && S.mode !== "flash" && !S.results && !S.reviewing && S.set.length > 1 ? OB_QPICK.button() : `<span class="count">${S.page === "stats" ? "Stats" : S.results && !S.reviewing ? "Results" : (S.mode === "flash" ? "Card " : "Question ") + (S.qi + 1) + " of " + S.set.length}</span>`}
@@ -93,7 +97,7 @@ function render() {
     h += FLASH.card();
   } else if (S.results && !S.reviewing) {
     const correct = S.run.filter((r, i) => r.sel === QS[S.set[i]].ans).length;
-    h += `<div class="sheet"><div class="results"><p class="eyebrow">Exam mode · finished</p><h2>Your results</h2>
+    h += `<div class="sheet"><div class="results"><p class="eyebrow">${exam ? "Exam mode" : "Practice set"} · finished</p><h2>Your results</h2>
       <div class="score"><div><b>${correct} / ${S.set.length}</b><span>correct</span></div><div><b>${fmt(S.finishedMs)}</b><span>total time</span></div></div>
       <div class="row"><button type="button" class="btn grey" data-act="go" data-v="stats">See your progress</button><button type="button" class="btn" data-act="buildask">Start a new set</button></div>
       <p style="margin:0;font-size:14px;color:var(--muted)">Review any question to see the answer and rationale, or to report a problem.</p>

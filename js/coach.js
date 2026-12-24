@@ -63,12 +63,16 @@
   // ---- toast (one at a time, polite, tap to dismiss, never during a timed exam)
   const TQ = []; let showing = false, shownThisVisit = 0;   // at most 2 pop-ups per visit; the rest wait for a later visit   // toast queue (named TQ so it never hides the app's Q())
   let curToast = null, closedRef = null;
+  // The note sits in the page, under the top bar, and pushes the page down instead of covering it (Ken, Dec 23). It stays until it's tapped or you move on,
+  // so nothing jumps under your finger.
+  const here = () => [S.page, S.mode, S.page === "quiz" ? S.qi : "", !!S.results].join("|");
+  const put = (t) => { const ph = document.getElementById("phone"); if (!ph) return; const bar = ph.querySelector(".appbar, .obtop"); t.classList.toggle("inpage", !!bar); if (bar) bar.insertAdjacentElement("afterend", t); else ph.appendChild(t); };
   function toast() {
     if (OFF()) { if (curToast) { curToast.remove(); curToast = null; } showing = false; return; }
     const inExam = S.mode === "exam" && !S.results && S.page === "quiz";
     if (curToast && inExam) { curToast.remove(); curToast = null; showing = false; }   // never over a timed exam
     if (curToast && curToast._when && !curToast._when()) { curToast.remove(); curToast = null; showing = false; }   // a screen tip leaves with its screen
-    if (curToast && !curToast.isConnected) { const ph = document.getElementById("phone"); if (ph) ph.appendChild(curToast); }   // a redraw wiped it: put it back
+    if (curToast && !curToast.isConnected) { if (here() !== curToast._here) { curToast = null; showing = false; } else put(curToast); }   // a redraw wiped it: put it back, or let it go once you have moved on
     if (showing || !TQ.length || shownThisVisit >= 2) return;
     if (S.mode === "exam" && !S.results && S.page === "quiz") return;   // wait until the exam is over
     if (document.querySelector("#fwbox, .scrim, .viewer")) return;   // wait while a pop-up, chart sheet or image is open
@@ -76,11 +80,11 @@
     if (!TQ.length) return;
     const ph = document.getElementById("phone"); if (!ph) return;
     showing = true; const t = document.createElement("div"); t.className = "coachtoast"; t.setAttribute("role", "status");
-    const [key, txt, when] = TQ.shift(); SEEN[key] = 1; saveSeen(); shownThisVisit++; t.innerHTML = said(txt); t._when = when;
+    const [key, txt, when] = TQ.shift(); SEEN[key] = 1; saveSeen(); shownThisVisit++; t.innerHTML = said(txt) + `<button type="button" class="coachx" aria-label="Close this tip">✕</button>`; t._when = when; t._here = here();
     let closed = false;
     const done = () => { if (closed) return; closed = true; t.classList.add("out"); setTimeout(() => { t.remove(); curToast = null; showing = false; toast(); }, 250); };
     curToast = t;
-    t.addEventListener("click", done); ph.appendChild(t); setTimeout(done, 5200);
+    t.addEventListener("click", done); put(t);
   }
   // If a pop-up, chart sheet or image opens while a tip is showing, let the tip go instead of coming back afterwards.
   document.addEventListener("click", () => setTimeout(() => { if (curToast && document.querySelector("#fwbox, .scrim, .viewer")) curToast.click(); }, 0), true);
@@ -101,6 +105,8 @@
 .coachweek { margin: 0; padding: 10px 12px; border-radius: 12px; background: #F3F5F7; color: #24313E; font-size: 14px; line-height: 1.4; display: flex; gap: 10px; align-items: flex-start; }
 .coachtoast { position: absolute; left: 12px; right: 12px; top: 64px; z-index: 12; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px;
   background: #24313E; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.4; box-shadow: 0 8px 24px rgba(18,32,46,.3); cursor: pointer; animation: ctin .25s ease-out; }
+.coachtoast.inpage { position: relative; left: auto; right: auto; top: auto; z-index: 1; flex-shrink: 0; margin: 8px 12px 10px; box-shadow: none; }
+.coachtoast > span { flex: 1; min-width: 0; } .coachx { flex: none; width: 36px; height: 36px; margin: -4px -6px 0 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 16px; cursor: pointer; }
 .phone:has(#fwbox, .scrim, .viewer) .coachtoast { display: none; }   /* never on top of a pop-up or chart sheet */
 .coachtoast.out { opacity: 0; transform: translateY(-6px); transition: opacity .25s, transform .25s; }
 @keyframes ctin { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }

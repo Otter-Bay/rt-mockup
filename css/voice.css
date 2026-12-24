@@ -5,7 +5,7 @@
 .askbtn { min-height: 44px; min-width: 44px; padding: 0 14px 0 11px; margin-right: 2px; border-radius: 22px; border: 2px solid rgba(255,255,255,.55);
   background: rgba(255,255,255,.14); color: #fff; font: inherit; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .obtop .askbtn { margin-left: auto; }
-.askbtn.bar { border-color: #AAB4BF; background: #fff; color: #0B4F94; padding: 0 11px 0 9px; font-size: 14px; }
+.askbtn.bar { border-color: #AAB4BF; background: #fff; color: var(--accent-ink); padding: 0 11px 0 9px; font-size: 14px; }
 .askbtn:active { transform: scale(.97); }
 html[data-view="phone"] .askbtn.bar { padding: 0; width: 44px; justify-content: center; }   /* question screen on a phone: icon only, so the bar fits */
 html[data-view="phone"] .askbtn.bar span { display: none; }
@@ -93,7 +93,7 @@ html[data-view="desktop"] .ask .obscroll { padding: 20px 32px 32px; }
 .asksrc[open] summary { background: var(--bay, #0A4A63); color: #fff; }
 .asksrc dl { margin: 10px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; font-size: 14px; line-height: 1.4; }
 .asksrc dt { font-weight: 700; color: #3E4A57; } .asksrc dd { margin: 0; color: #24313E; }
-.asksrc ul { margin: 4px 0 0; padding-left: 18px; } .asksrc a { color: #0B4F94; font-weight: 700; }
+.asksrc ul { margin: 4px 0 0; padding-left: 18px; } .asksrc a { color: var(--accent-ink); font-weight: 700; }
 .asksrcsub { color: #6B7480; } .asksrcnote { margin: 8px 0 0; font-size: 13px; color: #6B7480; }
 @media (max-width: 380px) { .asksrc dl { grid-template-columns: 1fr; } }
 
@@ -160,7 +160,7 @@ html[data-view="desktop"] .ask .obscroll { padding: 20px 32px 32px; }
 .ststickers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .ststickers button { min-height: 62px; border: 1.5px solid #D5DDE2; border-radius: 10px; background: #fff; font: inherit; font-size: 11.5px; color: #3B4A55; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 2px; }
 .ststickers .none { font-size: 22px; line-height: 40px; }
-.ststickers.art { margin-bottom: 6px; } .stcat { margin: 4px 0; } .stcat summary { cursor: pointer; font-weight: 700; color: #0B4F94; min-height: 36px; display: flex; align-items: center; } .ststickers.art img { width: 44px; height: 44px; object-fit: contain; display: block; }
+.ststickers.art { margin-bottom: 6px; } .stcat { margin: 4px 0; } .stcat summary { cursor: pointer; font-weight: 700; color: var(--accent-ink); min-height: 36px; display: flex; align-items: center; } .ststickers.art img { width: 44px; height: 44px; object-fit: contain; display: block; }
 .stpaste { display: flex; flex-direction: column; gap: 8px; }
 .stpastebox { min-height: 72px; border: 2px dashed var(--bay, #0A4A63); border-radius: 12px; padding: 10px 12px; background: #fff; color: #14222C; font: inherit; font-size: 14px; line-height: 1.4; }
 .stpastebox:focus { outline: 3px solid var(--tide, #2C9C97); outline-offset: 1px; }
@@ -818,3 +818,7 @@ html[data-view="desktop"] .ask .obscroll { padding: 20px 32px 32px; }
 .jstyles > * + .asklabel { margin-top: 14px; } .jstylegrid { margin-top: 6px; } .jplayer .jtune, .jplayer .jfit { margin-top: 10px; }
 @media (max-width: 560px) { .jplayer .jline { grid-template-columns: 62px 1fr; grid-template-rows: auto auto; row-gap: 0; column-gap: 8px; } .jplayer .jline .jpart { align-self: end; } .jplayer .jline input { grid-column: 2; grid-row: 1 / 3; font-size: 16px; padding: 9px 9px; } .jplayer .jline em { grid-column: 1; grid-row: 2; text-align: left; min-width: 0; align-self: start; } }
 .ggal > .ggame:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+.gart.sm { width: 24px; height: 24px; vertical-align: -6px; } .ghrt { white-space: nowrap; } .ghrt .gart { margin-right: 3px; } .ghrt .gart.gone { filter: grayscale(1); opacity: .38; }
+.way.binway.painted { min-height: 128px; align-items: flex-end; border-left: 0; background: linear-gradient(0deg, #0b2036e6 0, #0b203699 42%, #0b203600 80%), var(--wm) 50% 40% / cover; }
+.way.binway.painted b { color: #fff; font: 700 20px/1.2 "Fredoka", var(--font); } .way.binway.painted .arctext > span { color: #fff; font-size: 14px; }
