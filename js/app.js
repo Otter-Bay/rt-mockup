@@ -144,7 +144,7 @@ function render() {
     h += `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="fbt">
       <div><h2 id="fbt">Report a problem</h2><p class="sub">${q.id} · Your answer: ${cur().sel} · Keyed answer: ${q.ans}</p></div>
       <fieldset><legend>What's wrong with this question?</legend>${REASONS.map((r, i) => `<button type="button" class="reason" data-act="reason" data-i="${i}" aria-pressed="${S.reason === i}"><i aria-hidden="true"></i><span>${r}</span></button>`).join("")}</fieldset>
-      <div style="display:flex;flex-direction:column;gap:6px"><label for="fbWhy">Tell us why (optional)</label><textarea id="fbWhy" rows="3" placeholder="For example: the PaCO2 is outside Winter's range, so compensation isn't appropriate."></textarea></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><label for="fbWhy">Tell us why (optional)</label><textarea id="fbWhy" rows="3" placeholder="For example: the PaCO2 is outside Winter's range, so there may be a second disorder."></textarea></div>
       <div class="row"><button type="button" class="btn grey" data-act="fbclose">Cancel</button><button type="button" class="btn" data-act="send" ${S.reason === null ? "disabled" : ""}>Send report</button></div></div></div>`;
   } else if (S.fb === "sent") {
     h += `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="fbt">${ICON.sent}<h2 id="fbt">Report sent</h2>

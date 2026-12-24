@@ -994,11 +994,11 @@
    "options": [
     "Combined metabolic and respiratory acidosis",
     "Acute respiratory alkalosis",
-    "Metabolic acidosis with appropriate respiratory compensation",
+    "Partially compensated metabolic acidosis",
     "Metabolic acidosis with a separate primary respiratory alkalosis"
    ],
    "correctAnswer": "C",
-   "rationale": "The low pH and HCO3- identify a primary metabolic acidosis. Winter's formula predicts the expected PaCO2: 1.5 x 8 + 8 = 20 +/- 2 (18-22 mm Hg). The measured PaCO2 of 21 falls inside that range, so compensation is appropriate. A PaCO2 above 22 would point to an added respiratory acidosis; below 18, an added respiratory alkalosis. Respiratory alkalosis is excluded because the pH is acidemic.",
+   "rationale": "The low pH and HCO3- identify a primary metabolic acidosis. Winter's formula predicts the expected PaCO2: 1.5 x 8 + 8 = 20 +/- 2 (18-22 mm Hg). The measured PaCO2 of 21 falls inside that range, so there is no second disorder. The PaCO2 is low to offset the acid, but the pH is still below normal, so this is partially compensated. A PaCO2 above 22 would point to an added respiratory acidosis; below 18, an added respiratory alkalosis. Respiratory alkalosis is excluded because the pH is acidemic.",
    "reference": "Winter's formula for expected respiratory compensation in metabolic acidosis; standard RT ABG interpretation texts.",
    "image": null,
    "status": "draft",
@@ -1056,7 +1056,7 @@
    "stemAfterTable": "These results indicate",
    "options": [
     "combined respiratory and metabolic acidosis.",
-    "chronic compensated respiratory acidosis.",
+    "fully compensated respiratory acidosis.",
     "acute respiratory acidosis with hypoxemia.",
     "metabolic acidosis with hypoxemia."
    ],

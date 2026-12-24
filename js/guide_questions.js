@@ -82,7 +82,7 @@ How should you move on the table? | One step at a time | Two steps at a time | F
 What PEEP pairs with FIO2 0.30? | 5 | 8 | 10 | 14`,
 abg: `What’s the normal pH? | 7.35 to 7.45 | 7.25 to 7.35 | 7.30 to 7.50 | 7.45 to 7.55
 pH 7.28, PaCO2 60, HCO3 26. What is it? | Acute respiratory acidosis | Metabolic acidosis | Respiratory alkalosis | Metabolic alkalosis
-pH 7.30, PaCO2 30, HCO3 14. What is it? | Metabolic acidosis with compensation | Respiratory acidosis | Respiratory alkalosis | Metabolic alkalosis
+pH 7.30, PaCO2 30, HCO3 14. What is it? | Partially compensated metabolic acidosis | Respiratory acidosis | Respiratory alkalosis | Metabolic alkalosis
 What’s the normal HCO3? | 22 to 26 mEq/L | 12 to 16 mEq/L | 18 to 22 mEq/L | 28 to 32 mEq/L
 HCO3 is 12 in metabolic acidosis. What PaCO2 do you expect? | About 26 | About 16 | About 36 | About 46 | 1.5 × 12 + 8 = 26, plus or minus 2.
 What’s a normal anion gap? | About 8 to 12 | About 0 to 2 | About 20 to 25 | About 30 to 35
