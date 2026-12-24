@@ -23,7 +23,7 @@
   box.innerHTML = `<div class="desk"><button type="button" class="ico">${ICON ? `<img src="${ICON}" alt="">` : ""}<span>${NAME}</span></button><p class="hint">Tap the icon to open the app</p></div>`;
   document.body.appendChild(box);
   let gone = false;
-  const home = () => { if (gone) return; gone = true; const v = box.querySelector("video"); if (v) v.pause(); box.classList.add("bye"); setTimeout(() => box.remove(), still ? 0 : 520); };
+  const home = () => { if (gone) return; gone = true; const v = box.querySelector("video"); if (v) v.pause(); box.classList.add("bye"); setTimeout(() => box.remove(), still ? 0 : 520); if (window.OB_DEMOS) OB_DEMOS.tour(); };   // then the feature tour
   box.querySelector(".ico").onclick = () => {
     const shape = innerWidth > innerHeight ? "wide" : "tall", src = `${ROOT}images/brand/opening-${shape}`;
     box.innerHTML = still ? `<img class="end" src="${src}.jpg" alt="Otter Bay Labs">` : `<video src="${src}.mp4" playsinline aria-label="An otter swims in, dives, and comes up as the Otter Bay Labs badge"></video><button type="button" class="skip">Skip</button>`;

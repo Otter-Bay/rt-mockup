@@ -104,6 +104,7 @@
             <button type="button" class="way" data-act="go" data-v="exam"><b>Exam mode</b><span>Timed, with answers at the end</span></button>
             <button type="button" class="way" data-act="go" data-v="build"><b>Build a set</b><span>Choose sections, question types and mode</span></button>
             <button type="button" class="way" data-act="go" data-v="new"><b>Not tried yet</b><span>${QS.length - answered} question${QS.length - answered === 1 ? "" : "s"} you haven't seen</span></button>
+            ${window.OB_DEMOS ? OB_DEMOS.tile() : ""}
           </div>
         </section>
         <section class="obsec">

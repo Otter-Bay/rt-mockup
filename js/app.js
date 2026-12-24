@@ -163,7 +163,7 @@ function render() {
       <p style="margin:0;font-size:13px;color:var(--muted)">Changing the mode starts a new set of questions.</p>
       ${window.viewSettings ? window.viewSettings() : ""}
       ${(window.SETTINGS_EXTRA || []).map((f) => f()).join("")}
-      <div class="row"><button type="button" class="btn grey" data-act="intro">How this app works</button><button type="button" class="btn" data-act="setclose">Done</button></div></div></div>`;
+      <div class="row"><button type="button" class="btn grey" data-act="intro">How this app works</button>${window.OB_DEMOS ? `<button type="button" class="btn grey" data-act="demos">Feature demos</button>` : ""}<button type="button" class="btn" data-act="setclose">Done</button></div></div></div>`;
   }
 
   if (S.intro && !PAGE && S.page === "quiz") {   // "How it works" appears the first time someone opens the questions, not over Home
