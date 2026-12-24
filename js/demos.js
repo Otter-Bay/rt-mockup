@@ -110,7 +110,7 @@
   // The tour stops at every step and waits (Ken, Dec 23). Tap the gold button in the picture, tap the picture, or press Next.
   function play(list, tour) {
     run++; clearTimeout(timer);
-    shell(`<div class="dbg"></div><div class="dtop"><div class="dbars">${list.map(() => "<i><b></b></i>").join("")}</div><button type="button" class="dx" data-d="all">${tour ? "Skip tour" : "Close"}</button></div>
+    shell(`<div class="dbg"></div><div class="dtop"><div class="dbars">${list.map(() => "<i><b></b></i>").join("")}</div><button type="button" class="dx" data-d="${tour ? "end" : "all"}">${tour ? "Skip tour" : "Close"}</button></div>
       <div class="dstage"><div class="dhead"><h2></h2></div><div class="dpanel"></div><div class="dphone" data-d="tap"><div class="dcam"><img class="dimg" alt=""><i class="dring"></i><i class="dclick"></i></div><span class="dptr" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M5 2l14 11-6.2.8L16.5 21l-3.3 1.4-3.5-7.2L5 19z" fill="#fff" stroke="#0b2036" stroke-width="1.7" stroke-linejoin="round"/></svg></span></div>
       <div class="dcap" aria-live="polite"><em></em><strong></strong><div class="dtx"></div></div></div>
       <div class="dctl"><button type="button" data-d="back">Back</button>${tour ? `<button type="button" data-d="skip">Skip this one</button>` : ""}<button type="button" class="dmain" data-d="next" data-first>Next</button></div>`, tour ? "Feature tour" : list[0].t + " demo");
@@ -151,7 +151,33 @@
     show(true);
   }
 
-  function theEnd() { mark(); shell(`<div class="dbg" style="background-image:url(${MAP("lifeline")})"></div><div class="dcard"><img src="${ART}otter-lantern.webp" alt=""><h2>You’re ready to start</h2><p>Not sure where to begin? Tap <b>Keep going</b> on Home. To see any of this again, tap <b>Feature demos</b> on Home or in Settings.</p><button type="button" class="dmain" data-d="all" data-first>Start studying</button><button type="button" data-d="list">See a demo again</button></div>`, "End of the tour"); }
+  // ---- the ending (Ken, Dec 23): bring them into the app and help them choose how to start
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, group = (q) => q.tgroup || "", shuf = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  const CHECK = 20, isNew = (i) => !(typeof ST !== "undefined" && ST[QS[i].id]), freshFirst = (a) => { const m = shuf(a); return m.filter(isNew).concat(m.filter((i) => !isNew(i))); };
+  // questions spread over the whole exam the way the real one is: each task gets its share, and every domain is included
+  function mixed(n) {
+    const w = O ? W.EXAM_WEIGHTS : {}, by = {}; ALL_IX().forEach((i) => { (by[QS[i].sec] = by[QS[i].sec] || []).push(i); });
+    const K = Object.keys(by).filter((k) => w[k]), tot = K.reduce((a, k) => a + w[k], 0) || 1, want = K.map((k) => ({ k, x: w[k] / tot * n })); want.forEach((o) => { o.c = Math.min(Math.floor(o.x), by[o.k].length); });
+    let left = n - want.reduce((a, o) => a + o.c, 0); want.slice().sort((p, q) => (q.x - Math.floor(q.x)) - (p.x - Math.floor(p.x))).forEach((o) => { if (left > 0 && o.c < by[o.k].length) { o.c++; left--; } });
+    const got = want.flatMap((o) => freshFirst(by[o.k]).slice(0, o.c)), rest = freshFirst(ALL_IX().filter((i) => !got.includes(i)));
+    return shuf(got.concat(rest.slice(0, n - got.length)));
+  }
+  // only questions that can be opened (the preview adds chart-only entries marked demo)
+  const ALL_IX = () => QS.map((_, i) => i).filter((i) => !QS[i].demo), SAMPLE = () => QS.some((q) => q.demo) || QS.length < 100;
+  const subjects = () => { const m = {}; ALL_IX().forEach((i) => { const g = group(QS[i]); if (g) (m[g] = m[g] || []).push(i); }); return Object.keys(m).sort((a, b) => a.localeCompare(b)).map((g) => ({ g, ix: m[g] })); };
+  const guidesFor = (ix) => { const have = new Set(W.OB_GUIDES && W.OB_GUIDES.mine ? W.OB_GUIDES.mine() : []), c = {}; ix.forEach((i) => (QS[i].scales || []).forEach((k) => { if (have.has(k)) c[k] = (c[k] || 0) + 1; })); return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 4); };
+  const launch = (set, mode) => { mark(); close(); S.intro = false; S.settings = false; S.askSet = false; S.set = set; S.mode = mode; S.build.mode = mode; newRun(); S.page = "quiz"; render(); };
+  const row = (d, icon, t, p, extra) => `<button type="button" class="srow${extra || ""}" ${d}>${icon ? `<img src="${ART}${icon}.webp" alt="">` : ""}<span><b>${t}</b><small>${p}</small></span><i aria-hidden="true">›</i></button>`;
+  const sheet = (map, title, inner, label, back) => shell(`<div class="dbg" style="background-image:url(${MAP(map)})"></div><div class="dlist dstart"><header>${back ? `<button type="button" class="dx" data-d="${back}">Back</button>` : ""}<h2>${title}</h2></header>${inner}</div>`, label);
+  function theEnd() { mark(); run++; sheet("lifeline", "How do you want to start?", `<p>Pick a first step. You can change your mind any time.</p>
+      ${row('data-d="scratch" data-first', "otter-lantern", "Start from scratch", `Not sure where you stand? Answer ${CHECK} questions from across the whole exam. You’ll see what you already know and what to work on.`, " hot")}
+      ${row('data-d="subjects"', "g-odd", "Pick a subject", "Already know what gives you trouble? Go straight to it with a study guide, questions or flashcards.")}
+      ${row('data-d="home"', "key", "Look around first", "Go to Home and explore. Keep going is there when you’re ready.")}
+      <p class="sfoot">To see any of the tour again, tap <b>Feature demos</b> on Home or in Settings.</p>`, "Choose how to start"); }
+  function subjectList() { run++; sheet("windward", "Pick a subject", `<p>Which one do you want to work on?${SAMPLE() ? " This preview has only 20 sample questions, so most subjects have just one or two. The finished app will have the full set." : ""}</p><div class="dgrid sgrid">${subjects().map((x, i) => { const n = guidesFor(x.ix).length; return row(`data-d="subject" data-g="${i}"${i ? "" : " data-first"}`, "", x.g, plural(x.ix.length, "question") + (n ? " · " + plural(n, "study guide") : "")); }).join("")}</div>`, "Pick a subject", "start"); }
+  function subjectPage(i) { run++; const x = subjects()[i], gs = guidesFor(x.ix), n = Math.min(10, x.ix.length);
+    sheet("lamplight", x.g, `${gs.length ? `<h3>Learn it first</h3><p>A good place to start if this is new to you.</p>${gs.map((k, j) => row(`data-d="guide" data-k="${k}"${j ? "" : " data-first"}`, j ? "" : "otter-lantern", W.SCALES[k].title, "Study guide", j ? "" : " hot")).join("")}` : ""}
+      <h3>${gs.length ? "Or test yourself" : "Test yourself"}</h3>${row(`data-d="quiz" data-g="${i}"${gs.length ? "" : " data-first"}`, "g-odd", "Practice questions", `${plural(n, "question")}, with the answer explained each time`)}${row(`data-d="cards" data-g="${i}"`, "g-match", "Flashcards", `${plural(n, "card")}, with no choices to lean on`)}`, x.g, "subjects"); }
   function pick(done) {
     mark(); run++;
     shell(`<div class="dbg" style="background-image:url(${MAP("lamplight")})"></div><div class="dlist"><header><h2>Feature demos</h2><button type="button" class="dx" data-d="all">Close</button></header>
@@ -164,6 +190,8 @@
     const o = e.target.closest("[data-act=demos]"); if (o) { e.stopPropagation(); e.preventDefault(); if (W.S || typeof S !== "undefined") { S.settings = false; } render(); ready.then(() => { if (D) pick(); }); return; }
     const b = box && e.target.closest("#obdemo [data-d]"); if (!b) return; e.stopPropagation(); const a = b.dataset.d, f = LIST.find((x) => x.k === b.dataset.k);
     if (a === "all") { mark(); close(); } else if (a === "next" || a === "tap") box._next(); else if (a === "back") box._back(); else if (a === "skip") box._skip(); else if (a === "list") pick(); else if (a === "tour") play(LIST, true); else if (a === "one") play([f], false);
+    else if (a === "end" || a === "start") theEnd(); else if (a === "subjects") subjectList(); else if (a === "subject") subjectPage(+b.dataset.g); else if (a === "scratch") launch(mixed(CHECK), "study"); else if (a === "quiz" || a === "cards") launch(freshFirst(subjects()[+b.dataset.g].ix).slice(0, 10), a === "quiz" ? "study" : "flash");
+    else if (a === "home") { close(); S.page = "home"; render(); } else if (a === "guide") { const k = b.dataset.k; close(); W.PAGE_ACTIONS.sgopen({ dataset: { k } }); render(); }
     else if (a === "try") { close(); f.go(); render(); }
   }, true);
   document.addEventListener("keydown", (e) => {
@@ -207,6 +235,8 @@
 #obdemo .dcard :focus-visible,#obdemo .dlist :focus-visible{outline-color:#17323f}
 .dlist{margin:auto;width:min(100%,760px);max-height:100%;overflow:auto;background:#fffdf9;color:#17323f;border-radius:22px;padding:16px}.dlist header{display:flex;justify-content:space-between;align-items:center;gap:10px}.dlist h2{font-size:26px}#obdemo .dlist .dx,#obdemo .dall{background:none;color:#17323f;border-color:#17323f}.dlist p{margin:8px 0 12px;font-size:16px}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:9px}#obdemo .dgrid button{display:flex;align-items:center;gap:12px;text-align:left;border-radius:16px;border:2px solid #d9c9b8;background:#fff;color:#17323f;padding:9px 12px;min-height:74px}.dgrid img{width:54px;height:54px;object-fit:contain;flex:none;border-radius:10px}.dgrid b{display:block;font-size:17px}.dgrid small{font-weight:400;font-size:14px;color:#4b5a62}#obdemo .dall{width:100%;margin-top:12px}
+.dstart h2{flex:1}.dstart h3{margin:16px 0 4px;font-size:18px}.dstart h3+p{margin-top:0}.dstart .sfoot{font-size:15px;margin:12px 0 2px;color:#43525b}
+#obdemo .srow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:18px;border:2px solid #d9c9b8;background:#fff;color:#17323f;padding:13px 14px;margin-top:10px;min-height:64px}#obdemo .srow.hot{background:#fdeec2;border-color:#e0a92e}.srow img{width:68px;height:68px;object-fit:contain;flex:none}.srow span{flex:1}.srow b{display:block;font-size:19px;line-height:1.25}.srow small{display:block;font-weight:400;font-size:16px;line-height:1.4;color:#43525b;margin-top:2px}.srow i{font-style:normal;font-size:28px;line-height:1;color:#8a6a12}.sgrid .srow{margin-top:0!important}.sgrid .srow b{font-size:17px}.sgrid .srow small{font-size:15px}
 .ddone{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fdeec2;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:16px}
 .way.demoway{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:72px}.way.demoway img{width:48px;height:48px}.way.demoway .arctext{display:flex;flex-direction:column;gap:2px}.way.demoway .arctext,.way.demoway b{color:#17323f;opacity:1}.way.demoway .arctext span{color:#4b5a62}
 @media(min-width:860px) and (min-height:521px){.dstage,#obdemo.wel .dstage{grid-template-columns:minmax(0,500px) auto;grid-template-rows:1fr auto auto 1fr;column-gap:60px;justify-content:center;justify-items:start}.dhead{grid-row:2;grid-column:1;text-align:left}.dhead h2{font-size:40px}.dcap,#obdemo.haspanel:not(.wel) .dcap{grid-row:3;grid-column:1;width:100%;height:auto;min-height:220px;margin-top:8px;padding:22px 26px;gap:12px}.dphone{grid-row:1/5;grid-column:2}#obdemo.wel .dpanel{grid-row:1/5;grid-column:2;width:min(34vw,380px);align-self:center;height:auto}.dcap em{font-size:16px}.dcap strong{font-size:29px}.dcap .pts li{font-size:20px;line-height:1.45;padding-left:26px}.dcap .pts{gap:10px}.les .pts li{font-size:19px;padding-left:28px}.many .pts li{font-size:18px}.les .pts{gap:11px}.many .pts{gap:6px}#obdemo.wel .dcap{text-align:left}#obdemo.wel .dcap strong{font-size:36px}#obdemo.wel .dcap p{font-size:20px}
