@@ -9,7 +9,7 @@
 
   /* ---------- 1. your place in a set ---------- */
   const KEY = NS + "place", DEMO = !!W.DEMO_ON;
-  const FIELDS = ["out", "sel", "done", "unsure", "unsureNew", "note", "rate", "flip", "opts", "counted"];
+  const FIELDS = ["out", "sel", "done", "unsure", "unsureNew", "note", "rate", "flip", "opts", "counted", "rec"];
   const touched = (r) => r.sel || r.done || r.unsure || r.rate || r.flip || Object.values(r.out || {}).some(Boolean);
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
   const drop = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
@@ -19,7 +19,7 @@
     if (!ready || !S.begun || S.mini || !S.set.length) return;   // a one-topic flashcard peek from the Study List never replaces your set
     if (finished()) return drop();
     const run = {}; S.run.forEach((r, i) => { if (touched(r)) { run[i] = {}; FIELDS.forEach((f) => { if (r[f] != null) run[i][f] = r[f]; }); } });
-    try { localStorage.setItem(KEY, JSON.stringify({ demo: DEMO, mode: S.mode, qi: S.qi, ms: S.mode === "exam" ? examMs() : 0, set: S.set.map((ix) => [QS[ix].id, QS[ix].ans]), run })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ demo: DEMO, mode: S.mode, qi: S.qi, end: !!S.exEnd, ms: S.mode === "exam" ? examMs() : 0, set: S.set.map((ix) => [QS[ix].id, QS[ix].ans]), run })); } catch (e) {}
   }
   function restorePlace() {
     const p = read(); if (!p || !Array.isArray(p.set) || p.demo !== DEMO || !["study", "exam", "flash"].includes(p.mode)) return false;
@@ -30,7 +30,9 @@
       const q = QS[at.get(id)], r = freshRun([0])[0]; if (p.run && p.run[i] && q.ans === ans) Object.assign(r, p.run[i], { out: p.run[i].out || {} });
       set.push(at.get(id)); run.push(r); });
     if (!set.length) return false;
-    S.set = set; S.mode = p.mode; newRun(); S.run = run; S.qi = qi; S.started = Date.now() - (Number(p.ms) || 0);
+    S.set = set; S.mode = p.mode; newRun(); S.run = run; S.qi = qi; S.exEnd = !!p.end;
+    if (p.mode === "exam") run.forEach((r) => { if (r.done) { r.done = false; r.rec = true; } });   // from before answers could be changed: already in the stats
+    S.started = Date.now() - (Number(p.ms) || 0);
     return true;
   }
   W.OB_PLACE = { drop: () => { drop(); S.begun = false; }, mid: () => !!(S.begun && !S.mini && !S.results && S.run.some((r) => touched(r)) && !finished()) };
@@ -87,13 +89,16 @@
     S.view = null; S.toTop = true;
     render();
   }
-  addEventListener("popstate", (e) => {
-    const d = e.state && e.state.app === NS ? e.state.obBack : null; if (!live || d == null) return;
+  let early = null;   // a Back press that came while the page was still starting up
+  addEventListener("popstate", (e) => onBack(e.state));
+  function onBack(state) {
+    const d = state && state.app === NS ? state.obBack : null; if (d == null) return;
+    if (!live) { early = state; return; }
     if (expect != null) { idx = expect; expect = null; trail.length = Math.min(trail.length, idx + 1); keepTrail(); sync(); return; }
     const back = d < idx; idx = d; const t = trail[idx] || { v: "home", n: 0 };
     show(t); const k = here(); trail[idx] = k; keepTrail();
     if (back && idx > 0 && same(k, trail[idx - 1])) jump(idx - 1);   // never a Back press that does nothing
-  });
+  }
   const later = () => { setTimeout(sync, 0); setTimeout(sync, 120); };   // some windows open just after the tap
   ["click", "keydown"].forEach((t) => document.addEventListener(t, later, true));
 
@@ -107,7 +112,7 @@
     // a reload returns to the screen you were on
     if (was && S.page === "home") { const v = was.v; if ((v === "quiz" && got) || v === "stats" || v === "products") S.page = v; if (v === "quiz" && S.mode === "exam") S.paused = true; }
     setTimeout(() => { trail = old && old.length > s.obBack ? old.slice(0, s.obBack + 1) : [here()]; idx = trail.length - 1;
-      if (!(old && old.length > s.obBack)) history.replaceState(st(0), ""); trail[idx] = here(); live = true; keepTrail(); }, 250);
+      if (!(old && old.length > s.obBack)) history.replaceState(st(0), ""); trail[idx] = here(); live = true; keepTrail(); if (early) { const x = early; early = null; onBack(x); } }, 250);
   };
   // On a slow phone the questions can arrive before this file does; then the usual after-load moment has already passed.
   if (QS.length) { start(); render(); } else (W.AFTER_LOAD = W.AFTER_LOAD || []).push(start);

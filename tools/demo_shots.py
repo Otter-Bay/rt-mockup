@@ -58,7 +58,7 @@ with sync_playwright() as p:
         # flashcards
         page("S.mode='flash';newRun();render()"); shot("flash", "~Show answer"); click("~Show answer"); g.wait_for_timeout(700); X("[...document.querySelectorAll('button')].find(b=>/^Got it$/.test(b.textContent.trim())).scrollIntoView({block:'center'})"); shot("flash", "~^Got it$")
         # exam
-        page("S.mode='exam';newRun();render()"); shot("exam"); page("S.run.forEach((r,i)=>{r.sel=i%10==9?'ABCD'.replace(QS[S.set[i]].ans,'')[0]:QS[S.set[i]].ans;r.done=true});S.results=true;S.finishedMs=1475000;render()"); g.evaluate("document.querySelector('#exbox,.exbox')?.remove()"); shot("exam")
+        page("S.mode='exam';newRun();S.toTop=true;render()"); shot("exam"); page("S.run.forEach((r,i)=>{r.sel=i%10==9?'ABCD'.replace(QS[S.set[i]].ans,'')[0]:QS[S.set[i]].ans;r.done=true});S.results=true;S.finishedMs=1475000;render()"); g.evaluate("document.querySelector('#exbox,.exbox')?.remove()"); shot("exam")
         page("S.results=false;S.mode='study';newRun();S.page='home';render()")
         # guides
         page("document.querySelector('.binway').scrollIntoView({block:'center'})"); shot("guides", ".binway")

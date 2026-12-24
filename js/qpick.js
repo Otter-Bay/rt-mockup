@@ -10,27 +10,29 @@
   const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const exam = () => S.mode === "exam";
   // where each question in the block stands: "todo", "right", "missed" (Study), or "done" (Exam)
-  const status = (i) => { const r = S.run[i]; if (!r || !r.done) return "todo"; if (exam()) return "done"; return r.sel === QS[S.set[i]].ans ? "right" : "missed"; };
-  const LABEL = { todo: "Not yet", right: "Right", missed: "Missed", done: "Answered" };
+  const XD = () => W.OB_EXAMDAY && W.OB_EXAMDAY.on() ? W.OB_EXAMDAY : null;
+  const status = (i) => { if (XD()) return XD().blank(i) ? "blank" : "done"; const r = S.run[i]; if (!r || !r.done) return "todo"; if (exam()) return "done"; return r.sel === QS[S.set[i]].ans ? "right" : "missed"; };
+  const LABEL = { blank: "Blank", todo: "Not yet", right: "Right", missed: "Missed", done: "Answered" };
   const button = () => `<button type="button" class="count countbtn" data-act="qpick" aria-haspopup="dialog" aria-label="Question ${S.qi + 1} of ${S.set.length}. Open the list to go to any question"><span class="qpw">Question&nbsp;</span>${S.qi + 1} of ${S.set.length}${CHEV}</button>`;
 
   function sheet() {
     const all = S.set.map((_, i) => i), st = all.map(status);
     const n = (k) => st.filter((x) => x === k).length;
-    const chips = [["all", `All ${all.length}`], ["todo", `Not answered ${n("todo")}`]].concat(exam() ? [] : [["missed", `Missed ${n("missed")}`]]);
-    const show = all.filter((i) => P.f === "all" || st[i] === P.f);
+    const X = XD(), R = X && X.rules();
+    const chips = X ? X.chips(all.length) : [["all", `All ${all.length}`], ["todo", `Not answered ${n("todo")}`]].concat(exam() ? [] : [["missed", `Missed ${n("missed")}`]]);
+    const show = all.filter((i) => P.f === "all" || (X ? (P.f === "flag" ? X.flag(i) : X.blank(i)) : st[i] === P.f));
     const rows = show.map((i) => { const q = QS[S.set[i]], here = i === S.qi;
       return `<li><button type="button" class="qprow${here ? " here" : ""}" data-act="qpickto" data-i="${i}"${here ? ' aria-current="true"' : ""}>
-        <span class="qpn">#${i + 1}</span><span class="qpt"><b>${esc(q.topic || q.id)}</b>${here ? "<small>You're here</small>" : ""}</span>
+        <span class="qpn">#${i + 1}</span><span class="qpt"><b>${esc(q.topic || q.id)}</b>${here ? "<small>You're here</small>" : ""}</span>${X && X.flag(i) ? `<span class="qps flagged">${R.flagged}</span>` : ""}
         <span class="qps ${st[i]}">${LABEL[st[i]]}</span></button></li>`; }).join("");
     return `<div class="qpwrap" data-act="qpickx"><div class="qpsheet" role="dialog" aria-modal="true" aria-labelledby="qpT">
-      <div class="qphead"><h2 id="qpT">Go to a question</h2><button type="button" class="qpx" data-act="qpickx" aria-label="Close">✕</button></div>
+      <div class="qphead"><h2 id="qpT">${X ? R.title : "Go to a question"}</h2><button type="button" class="qpx" data-act="qpickx" aria-label="Close">✕</button></div>
       <div class="qpgo"><input id="qpNum" type="number" inputmode="numeric" min="1" max="${all.length}" placeholder="Question number, 1 to ${all.length}" aria-label="Question number">
         <button type="button" class="btn" data-act="qpickgo">Go</button></div>
       ${P.msg ? `<p class="qpmsg" role="status">${esc(P.msg)}</p>` : ""}
       <div class="qpchips" role="group" aria-label="Show">${chips.map(([k, t]) => `<button type="button" class="qpchip${P.f === k ? " on" : ""}" data-act="qpickf" data-f="${k}" aria-pressed="${P.f === k}">${t}</button>`).join("")}</div>
-      <ol class="qplist">${rows || `<li class="qpnone">${P.f === "todo" ? "Every question in this block is answered." : "None missed. Nice work."}</li>`}</ol>
-      ${exam() && !W.VET_MODE ? `<button type="button" class="btn grey" data-act="finishask">Finish exam</button>` : ""}
+      ${X && R.grid ? X.grid(show) : `<ol class="qplist">${rows || `<li class="qpnone">${P.f === "flag" ? "None yet." : P.f === "todo" ? "Every question in this block is answered." : "None missed. Nice work."}</li>`}</ol>`}
+      ${exam() && !W.VET_MODE ? `<button type="button" class="btn grey" data-act="finishask">${X ? X.fin() : "Finish exam"}</button>` : ""}
     </div></div>`;
   }
   function go(i) { if (i < 0 || i >= S.set.length) return; S.qi = i; S.scale = null; S.fb = null; S.reason = null; S.toTop = true; P.open = false; P.msg = ""; }
@@ -39,9 +41,9 @@
     qpickx: () => { P.open = false; P.msg = ""; },
     finishask: () => { P.open = false; P.msg = ""; S.askFinish = true; },
     qpickf: (b) => { P.f = b.dataset.f; P.msg = ""; },
-    qpickto: (b) => go(Number(b.dataset.i)),
+    qpickto: (b) => { const X = XD(); if (X) { S.exWalk = X.rules().review && P.f !== "all" ? P.f : ""; X.move(Number(b.dataset.i)); P.open = false; P.msg = ""; } else go(Number(b.dataset.i)); },
     qpickgo: () => { const el = document.getElementById("qpNum"), v = Math.round(Number(el && el.value));
-      if (v >= 1 && v <= S.set.length) go(v - 1); else P.msg = `Type a number from 1 to ${S.set.length}.`; }
+      if (v >= 1 && v <= S.set.length) { S.exWalk = ""; go(v - 1); } else P.msg = `Type a number from 1 to ${S.set.length}.`; }
   });
   // the backdrop closes it; taps inside the sheet don't fall through to it
   document.addEventListener("click", (e) => { if (P.open && e.target.closest && e.target.closest(".qpsheet") && e.target.closest("[data-act]") === e.target.closest(".qpwrap")) e.stopPropagation(); }, true);
@@ -85,7 +87,7 @@ html[data-view="phone"] .appbar .countbtn{padding:0 6px 0 10px;min-height:38px}h
 .qpn{font-size:13px;font-weight:700;color:var(--muted,#4A5663);width:38px;flex-shrink:0;font-variant-numeric:tabular-nums}
 .qpt{flex:1;min-width:0}.qpt b{display:block;font-size:15px;line-height:1.3}.qpt small{display:block;font-size:12.5px;color:var(--accent);font-weight:700}
 .qps{flex-shrink:0;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#E3E7EB;color:#4A5663}
-.qps.right{background:#E6F4EC;color:#0B5E36}.qps.missed{background:#FDECE2;color:#8A2E08}.qps.done{background:var(--accent-soft);color:var(--accent-ink)}
+.qps.right{background:#E6F4EC;color:#0B5E36}.qps.missed{background:#FDECE2;color:#8A2E08}.qps.flagged{background:#FFF3D1;color:#5A3E00}.qps.done{background:var(--accent-soft);color:var(--accent-ink)}
 .qpnone{padding:16px 4px;color:var(--muted,#4A5663);font-size:15px}`;
   document.head.appendChild(css);
   W.OB_QPICK = { button, state: P };

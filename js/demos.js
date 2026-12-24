@@ -60,7 +60,7 @@
     { k: "exam", t: "Exam mode", s: "Get used to test day", icon: "lock", map: "signalpoint", go: () => { S.page = "home"; }, st: [
       { panel: "talk", h: "Exam mode", p: ["Knowing the material is one thing. Staying calm with a clock running is another, and it takes practice too.", "Exam mode takes away the help: no hints, and no answers until the end.", "The screen is plain, like the real test.", "Try it once you’ve studied for a while, so test day isn’t the first time you feel that pressure."] },
       { at: "ways.exam", find: "Exam mode, on Home", h: "Start a timed set", p: O ? `The real exam gives you ${O.time} for ${O.items} questions. Start with a shorter set and work up.` : "Start with a shorter set and work up." },
-      { shot: 1, h: "Quiet and plain, like the real one", p: "No hints, no color, and no answers until you finish." },
+      { shot: 1, h: "Quiet and plain, like the real one", p: "No hints, no color, and no answers until you finish. Skip a question, come back to it, or change your answer, the way your real test lets you." },
       { shot: 2, ex: 1, h: "See how you’re improving", p: "Your score and time are compared with your last exam. Go back over any question to read why." }] },
     { k: "progress", t: "Your progress", s: "Know what to study next", icon: "sanddollar", map: "windward", go: () => { S.page = "stats"; }, st: [
       { panel: "talk", h: "Your progress", p: ["It’s tempting to keep studying what you already know. Your charts show you what you still need.", "They’re set up like your exam: domains, tasks and topics.", "The app looks at your score in each part and how much that part counts, then suggests what to work on next.", "That way, your study time goes where it can earn you the most points."] },

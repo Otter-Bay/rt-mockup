@@ -101,7 +101,7 @@
             ${window.OB_BIN && OB_BIN.way ? OB_BIN.way() : ""}
             ${window.OB_HEAD3D ? OB_HEAD3D.way() : ""}
             <button type="button" class="way" data-act="go" data-v="review"><b>Review list</b><span>${rl ? `${rl} question${rl === 1 ? "" : "s"} to revisit` : "Missed and unsure questions land here"}</span></button>
-            <button type="button" class="way" data-act="go" data-v="exam"><b>Exam mode</b><span>Timed, with answers at the end</span></button>
+            <button type="button" class="way" data-act="go" data-v="exam"><b>Exam mode</b><span>Timed. Works like your real test</span></button>
             <button type="button" class="way" data-act="go" data-v="build"><b>Build a set</b><span>Choose sections, question types and mode</span></button>
             <button type="button" class="way" data-act="go" data-v="new"><b>Not tried yet</b><span>${QS.length - answered} question${QS.length - answered === 1 ? "" : "s"} you haven't seen</span></button>
             ${window.OB_DEMOS ? OB_DEMOS.tile() : ""}

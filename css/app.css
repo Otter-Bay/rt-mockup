@@ -255,3 +255,11 @@ html.obthemed body { background: color-mix(in srgb, var(--t-bay) 22%, #fff); }
 html[data-view="phone"] #phone .appbar.inexam { gap: 6px; padding: 0 6px 0 8px; }
 html[data-view="phone"] #phone .appbar.inexam .homebtn { font-size: 0; gap: 0; justify-content: center; padding: 8px 4px; }
 html[data-view="phone"] #phone .appbar.inexam .iconbtn[data-act="stats"] { display: none; }
+
+/* Exam mode, like each real exam (js/examday.js) */
+.exflag { border-style: solid; } .exflag span { font-size: 10px; letter-spacing: -.02em; } .final.exnext { background: var(--accent); border-color: var(--accent); color: #fff; }
+.examrow .btn { padding: 0 14px; } .examrow .btn:disabled { opacity: .45; cursor: default; } .exwalk { margin: 0; font-size: 14px; font-weight: 700; color: var(--accent-ink); }
+.exgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; overflow: auto; padding: 4px; min-height: 0; }
+.exdot { min-width: 44px; height: 44px; border-radius: 22px; border: 2px solid #8492A0; background: #fff; color: #24313E; font: inherit; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+button.exdot { cursor: pointer; } .exdot.done { background: var(--accent); border-color: var(--accent); color: #fff; } .exdot.flag { box-shadow: 0 0 0 3px #E8A317; } .exdot.here { outline: 3px solid #12202E; outline-offset: 3px; }
+.exkey { margin: 0; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 14px; } .exkey .exdot { min-width: 26px; width: 26px; height: 26px; font-size: 12px; display: inline-grid; place-items: center; } .exkey .exdot:not(:first-child) { margin-left: 8px; }
