@@ -232,3 +232,11 @@ html.obthemed body { background: color-mix(in srgb, var(--t-bay) 22%, #fff); }
 
 .askn { min-height: 44px; flex: 1 1 0; width: 0; min-width: 0; box-sizing: border-box; padding: 8px 12px; border: 2px solid #C9D0D6; border-radius: 10px; font: 700 17px/1.2 var(--font); color: #17323f; background: #fff; }
 .askn:focus-visible { outline: 3px solid #8CC4FF; outline-offset: 2px; }
+
+/* Every button is at least 44 by 44, big enough for a thumb (Ken, Dec 24; checked by the hub's app-checks). */
+#phone .homebtn, #phone .count.countbtn, #phone .whybtn, #phone .chip, #phone .chview, #phone .fgo, #phone .fwchip, #phone .fwcnt, #phone .fwmode, #phone .fwtab,
+#phone .qpchip, #phone .btn.small, #phone .mswitch button, #phone [data-act="focus"], #phone [data-act="mswap"], #phone .ob summary, #phone .link { min-height: 44px; }
+#phone .fwinfo, #phone .fwcx, #phone .coachx, #phone .rm, #phone .iconbtn, .scrollhint { min-width: 44px; min-height: 44px; }
+#phone .rb, #phone .final { min-height: 44px; flex-shrink: 0; } #phone .homebtn { min-width: 44px; } #phone .appbar .iconbtn { flex: none; }
+#phone .link { display: inline-flex; align-items: center; }
+.finishbtn { align-self: flex-start; }

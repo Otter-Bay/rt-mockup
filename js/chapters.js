@@ -50,6 +50,7 @@
 
   let UI = null;   // null | "confirm" | "done"
   function startFresh() {
+    if (window.OB_PLACE) OB_PLACE.drop();
     const s = score(ST);
     if (s.tried) CH.unshift({ id: "c" + Date.now(), from: START, to: today(), tried: s.tried, pct: s.pct, st: clone(ST), rl: clone(RL) });
     for (const k in ST) delete ST[k]; for (const k in RL) delete RL[k];

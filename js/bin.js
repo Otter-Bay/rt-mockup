@@ -800,7 +800,7 @@
         if (!idx.length) { LIST_MSG = "No flashcards for this topic yet. You can study it with a picture, a jingle, or a game."; VIEW = "bin"; return; }
         S.set = idx; S.mode = "flash"; S.page = "quiz"; S.results = false; S.reviewing = false; S.settings = false;
         if (W.FLASH && FLASH.reset) FLASH.reset();
-        newRun();
+        newRun(); S.mini = true;   // a peek at one topic; js/place.js puts your own set back afterwards
       } else if (st === "game") {
         GAL = k; VIEW = "gallery"; G = null;
       }

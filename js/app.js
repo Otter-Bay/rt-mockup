@@ -124,8 +124,9 @@ function render() {
       return `<li class="opt ${cls}"><button type="button" class="pick" data-act="pick" data-l="${l}" ${locked ? "disabled" : ""} aria-pressed="${c.sel === l}"><span class="l">${l}.</span><span><span class="t">${esc(q.opts[i])}</span>${tag ? `<span class="tag">${tag}</span>` : ""}</span></button>${locked ? "" :
         `<button type="button" class="strike" data-act="strike" data-l="${l}" aria-label="${c.out[l] ? "Restore choice " + l : "Rule out choice " + l}" aria-pressed="${!!c.out[l]}">${c.out[l] ? ICON.restore : ICON.ruleout}</button>`}</li>`;
     }).join("")}</ol>`;
-    if (rev) h += `<div class="result" id="result" tabindex="-1"><h3 class="${correct ? "ok" : "no"}">${correct ? ICON.check + "Correct" : "Not quite. The answer is " + q.ans + "."}</h3><p>${esc(q.why)}</p></div>${scaleButtons(q, c)}${window.VET_MODE ? vetBox(q, c) : reviewBox(q, c)}`;
+    if (rev) h += `<div class="result" id="result" tabindex="-1"><h3 class="${correct ? "ok" : "no"}">${correct ? ICON.check + "Correct" : (c.blank ? "Left blank" : "Not quite") + ". The answer is " + q.ans + "."}</h3><p>${esc(q.why)}</p></div>${scaleButtons(q, c)}${window.VET_MODE ? vetBox(q, c) : reviewBox(q, c)}`;
     else if (c.done && exam) h += `<p style="margin:0;font-size:14px;color:var(--muted)">Answer saved.</p>`;
+    if (exam && !S.reviewing && !window.VET_MODE) h += `<button type="button" class="btn grey finishbtn" data-act="finishask">Finish exam</button>`;
     h += `</div><nav class="ribbon" aria-label="Answer choices">${calcButton()}${window.VET_MODE ? "" : `<button type="button" class="ns ${c.unsure ? "on" : ""}" data-act="unsure" ${c.done ? "disabled" : ""} aria-pressed="${c.unsure}" aria-label="Not sure. Adds this question to your review list">${ICON.unsure}<span>Not<br>sure</span></button>`}<div class="spacer"></div>${L4.map((l) => {
         let cls;
         if (!rev) cls = c.out[l] ? "out" : (c.sel === l ? "sel" : "");
@@ -139,6 +140,12 @@ function render() {
     h += `</div>`;
   }
 
+  if (S.askFinish && exam && !S.results && S.page === "quiz") {   // finish with blanks, like the real test (Ken, Dec 24)
+    const blank = S.run.filter((r) => !r.done && !r.sel).length;
+    h += `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="finT"><h2 id="finT">Finish your exam?</h2>
+      <p style="margin:0">${blank ? `<b>${blank} question${blank === 1 ? " is" : "s are"} blank.</b> Blank questions count as wrong in your exam score.` : "Every question has an answer."}</p>
+      <div class="row"><button type="button" class="btn grey" data-act="finishno">Keep going</button><button type="button" class="btn" data-act="finishyes">Finish exam</button></div></div></div>`;
+  }
   if (S.fb === "open") {
     const q = Q();
     h += `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="fbt">
@@ -267,7 +274,7 @@ function scrollToResult() {
 }
 
 function setMode(m) { S.askMode = null; S.mode = m; S.build.mode = m; newRun(); }
-function newRun() { S.begun = true;   // the learner has chosen a set (see the chooser in demos.js)
+function newRun() { S.begun = true; S.mini = false; S.askFinish = false;   // the learner has chosen a set (see the chooser in demos.js)
   if (window.FLASH) FLASH.reset(); S.qi = 0; S.run = freshRun(S.set); S.results = false; S.reviewing = false; S.started = Date.now(); S.finishedMs = 0; S.fb = null; S.reason = null; }
 
 document.addEventListener("change", (e) => {
@@ -306,6 +313,12 @@ document.addEventListener("click", (e) => {
   else if (a === "next") { S.scale = null; if (S.qi === S.set.length - 1) newRun(); else S.qi += 1; const ct = document.getElementById("content"); if (ct) ct.scrollTop = 0; S.fb = null; S.reason = null; }
   else if (a === "review") { S.resScroll = (document.querySelector(".results") || {}).scrollTop || 0; S.qi = Number(b.dataset.i); S.reviewing = true; S.toTop = true; }   // open at the question, remember the list spot
   else if (a === "backresults") { S.reviewing = false; S.fb = null; S.resRestore = S.qi; }
+  else if (a === "finishask") { S.askFinish = true; }
+  else if (a === "finishno") { S.askFinish = false; }
+  else if (a === "finishyes") {   // a picked answer counts even if Submit wasn't tapped; a blank is wrong in this exam only, never in your question stats
+    S.run.forEach((r, i) => { if (r.done) return; r.done = true; if (r.sel) recordAnswer(QS[S.set[i]], r); else r.blank = true; });
+    S.askFinish = false; S.results = true; S.finishedMs = Date.now() - S.started;
+  }
   else if (a === "restart") newRun();
   else if (a === "fb") { S.fb = "open"; S.reason = null; }
   else if (a === "fbclose") { S.fb = null; }
@@ -342,7 +355,7 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  if (S.view) { S.view = null; S.viewEv = false; } else if (S.askSet) S.askSet = false; else if (S.scale) S.scale = null; else if (S.fb) S.fb = null; else if (S.settings) S.settings = false; else if (S.intro) { S.intro = false; markIntro(); } else return;
+  if (S.view) { S.view = null; S.viewEv = false; } else if (S.askFinish) S.askFinish = false; else if (S.askSet) S.askSet = false; else if (S.scale) S.scale = null; else if (S.fb) S.fb = null; else if (S.settings) S.settings = false; else if (S.intro) { S.intro = false; markIntro(); } else return;
   render();
 });
 

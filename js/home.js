@@ -81,7 +81,7 @@
           <div class="today">
                 <p class="tl">${TH.app} practice</p>
                 <p class="tb">Pick how many questions you want: 20, 50, 100 or any number.${rl ? ` We’ll mix in some from your review list (${rl}).` : ""}</p>
-                <button type="button" class="obstart" data-act="startset">${answered ? "Keep going" : "Start practicing"}</button>
+                <button type="button" class="obstart" data-act="startset">${window.OB_PLACE && OB_PLACE.mid() ? `Keep going: ${S.mode === "flash" ? "card" : "question"} ${S.qi + 1} of ${S.set.length}` : answered ? "Keep going" : "Start practicing"}</button>
               </div>
         </section>` : ""}
         <section class="obsec">
@@ -166,7 +166,7 @@
   window.PAGES = Object.assign(window.PAGES || {}, { home, products, stats });
   window.PAGE_ACTIONS = Object.assign(window.PAGE_ACTIONS || {}, {
     // the big Home button: finish the set you're in, or choose how many questions for a new one
-    startset: () => { const mid = S.begun && !S.results && S.run.some((r) => r.done) && !S.run.every((r) => r.done); if (mid || !window.OB_START) { S.page = "quiz"; return; } OB_START.open(); return false; },
+    startset: () => { const mid = window.OB_PLACE ? OB_PLACE.mid() : S.begun && !S.results && S.run.some((r) => r.done) && !S.run.every((r) => r.done); if (mid || !window.OB_START) { S.page = "quiz"; return; } OB_START.open(); return false; },
     // A shortcut never changes your own choices (Ken, Dec 24): Review list and Not tried yet pick a filter for that visit only,
     // so it goes back to all questions once you go anywhere else, unless you picked a filter yourself in between.
     go: (b) => {

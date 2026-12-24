@@ -30,12 +30,14 @@
       ${P.msg ? `<p class="qpmsg" role="status">${esc(P.msg)}</p>` : ""}
       <div class="qpchips" role="group" aria-label="Show">${chips.map(([k, t]) => `<button type="button" class="qpchip${P.f === k ? " on" : ""}" data-act="qpickf" data-f="${k}" aria-pressed="${P.f === k}">${t}</button>`).join("")}</div>
       <ol class="qplist">${rows || `<li class="qpnone">${P.f === "todo" ? "Every question in this block is answered." : "None missed. Nice work."}</li>`}</ol>
+      ${exam() && !W.VET_MODE ? `<button type="button" class="btn grey" data-act="finishask">Finish exam</button>` : ""}
     </div></div>`;
   }
   function go(i) { if (i < 0 || i >= S.set.length) return; S.qi = i; S.scale = null; S.fb = null; S.reason = null; S.toTop = true; P.open = false; P.msg = ""; }
   Object.assign(W.PAGE_ACTIONS = W.PAGE_ACTIONS || {}, {
     qpick: () => { P.open = true; P.msg = ""; P.f = "all"; },
     qpickx: () => { P.open = false; P.msg = ""; },
+    finishask: () => { P.open = false; P.msg = ""; S.askFinish = true; },
     qpickf: (b) => { P.f = b.dataset.f; P.msg = ""; },
     qpickto: (b) => go(Number(b.dataset.i)),
     qpickgo: () => { const el = document.getElementById("qpNum"), v = Math.round(Number(el && el.value));
