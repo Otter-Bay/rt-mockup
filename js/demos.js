@@ -158,7 +158,7 @@
   const ALL_IX = () => QS.map((_, i) => i).filter((i) => !QS[i].demo), SAMPLE = () => QS.some((q) => q.demo) || QS.length < 100;
   const subjects = () => { const m = {}; ALL_IX().forEach((i) => { const g = group(QS[i]); if (g) (m[g] = m[g] || []).push(i); }); return Object.keys(m).sort((a, b) => a.localeCompare(b)).map((g) => ({ g, ix: m[g] })); };
   const guidesFor = (ix) => { const have = new Set(W.OB_GUIDES && W.OB_GUIDES.mine ? W.OB_GUIDES.mine() : []), c = {}; ix.forEach((i) => (QS[i].scales || []).forEach((k) => { if (have.has(k)) c[k] = (c[k] || 0) + 1; })); return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 4); };
-  const launch = (set, mode) => { mark(); close(); S.intro = false; S.settings = false; S.askSet = false; S.set = set; S.mode = mode; S.build.mode = mode; newRun(); S.page = "quiz"; render(); };
+  const launch = (set, mode) => { mark(); close(); S.intro = false; S.settings = false; S.askSet = false; S.set = set; S.mode = mode; newRun(); S.page = "quiz"; render(); };
   const row = (d, icon, t, p, extra) => `<button type="button" class="srow${extra || ""}" ${d}>${icon ? `<img src="${ART}${icon}.webp" alt="">` : ""}<span><b>${t}</b><small>${p}</small></span><i aria-hidden="true">›</i></button>`;
   const sheet = (map, title, inner, label, back) => shell(`<div class="dbg" style="background-image:url(${MAP(map)})"></div><div class="dlist dstart"><header>${back ? `<button type="button" class="dx" data-d="${back}">${back === "all" ? "Close" : "Back"}</button>` : ""}<h2>${title}</h2></header>${inner}</div>`, label);
   function theEnd() { mark(); run++; sheet("lifeline", "How do you want to start?", `<p>Pick a first step. You can change your mind any time.</p>

@@ -4,7 +4,8 @@
      desktop or laptop: Desktop, Tablet, Phone
      tablet:            Tablet, Phone
      phone:             Phone only (the choice is hidden)
-   The choice is remembered on this device. Load before app.js: app.js calls viewFit() and viewSettings().
+   The choice lasts until this browser tab is closed (Ken, Dec 24: a Phone preview picked once kept every later visit, and
+   every Study List link from the vetting pages, in the phone frame). A new tab always opens in this device's own layout. Load before app.js: app.js calls viewFit() and viewSettings().
    For testing, add ?device=phone, ?device=tablet or ?device=desktop to the address to act like that device. */
 (function () {
   const KEY = "obView";
@@ -25,7 +26,8 @@
   }
 
   const DEVICE = detect();
-  let view = (() => { try { const v = localStorage.getItem(KEY); return ALLOWED[DEVICE].includes(v) ? v : DEVICE; } catch (e) { return DEVICE; } })();
+  try { localStorage.removeItem(KEY); } catch (e) {}   // clears a choice saved forever by older versions
+  let view = (() => { try { const v = sessionStorage.getItem(KEY); return ALLOWED[DEVICE].includes(v) ? v : DEVICE; } catch (e) { return DEVICE; } })();
 
   const root = document.documentElement;
   function apply() { root.dataset.view = view; root.dataset.device = DEVICE; }
@@ -53,7 +55,7 @@
     const opts = ALLOWED[DEVICE];
     if (opts.length < 2) return "";
     const hint = { phone: "Phone-sized screen, as on a phone.", tablet: "Wider screen, as on a tablet.", desktop: "Full window, made for a computer." };
-    return `<fieldset><legend>Screen layout</legend>
+    return `<fieldset><legend>Screen layout</legend><small>Previews last until you close this tab.</small>
       ${opts.map((v) => `<button type="button" class="reason" data-act="setview" data-v="${v}" aria-pressed="${view === v}"><i aria-hidden="true"></i><span>${LABEL[v]}${v === DEVICE ? " (this device)" : ""}<small>${hint[v]}</small></span></button>`).join("")}
     </fieldset>`;
   };
@@ -63,7 +65,7 @@
       const v = b.dataset.v;
       if (!ALLOWED[DEVICE].includes(v) || v === view) return;
       view = v; apply();
-      try { localStorage.setItem(KEY, v); } catch (e) {}
+      try { sessionStorage.setItem(KEY, v); } catch (e) {}
       window.viewFit();
     },
   });

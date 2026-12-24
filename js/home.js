@@ -167,14 +167,18 @@
   window.PAGE_ACTIONS = Object.assign(window.PAGE_ACTIONS || {}, {
     // the big Home button: finish the set you're in, or choose how many questions for a new one
     startset: () => { const mid = S.begun && !S.results && S.run.some((r) => r.done) && !S.run.every((r) => r.done); if (mid || !window.OB_START) { S.page = "quiz"; return; } OB_START.open(); return false; },
+    // A shortcut never changes your own choices (Ken, Dec 24): Review list and Not tried yet pick a filter for that visit only,
+    // so it goes back to all questions once you go anywhere else, unless you picked a filter yourself in between.
     go: (b) => {
       const v = b.dataset.v;
+      if (S.build.auto && S.build.auto === S.build.src) S.build.src = "all";
+      S.build.auto = "";
       if (v === "home" || v === "products") S.page = v;
       else if (v === "quiz") { if (!S.begun && window.OB_START) { OB_START.open(); return false; } S.page = "quiz"; }
       else if (v === "stats" || v === "build") { S.page = "stats"; }
-      else if (v === "review") { S.build.src = "review"; S.page = "stats"; }
-      else if (v === "new") { S.build.src = "new"; S.page = "stats"; }
-      else if (v === "exam") { if (window.OB_START) { OB_START.open({ mode: "exam" }); return false; } S.mode = "exam"; S.build.mode = "exam"; S.set = ALL.slice(); newRun(); S.page = "quiz"; }
+      else if (v === "review") { S.build.src = S.build.auto = "review"; S.page = "stats"; }
+      else if (v === "new") { S.build.src = S.build.auto = "new"; S.page = "stats"; }
+      else if (v === "exam") { if (window.OB_START) { OB_START.open({ mode: "exam" }); return false; } S.mode = "exam"; S.set = ALL.slice(); newRun(); S.page = "quiz"; }
       const sc = document.querySelector(".obscroll"); if (sc) sc.scrollTop = 0;
     },
   });

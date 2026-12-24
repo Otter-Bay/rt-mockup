@@ -798,7 +798,7 @@
       } else if (st === "flash") {
         const idx = (typeof QS !== "undefined" && QS) ? QS.map((q, i) => i).filter((i) => (QS[i].scales || []).includes(k)) : [];
         if (!idx.length) { LIST_MSG = "No flashcards for this topic yet. You can study it with a picture, a jingle, or a game."; VIEW = "bin"; return; }
-        S.set = idx; S.mode = "flash"; S.build.mode = "flash"; S.page = "quiz"; S.results = false; S.reviewing = false; S.settings = false;
+        S.set = idx; S.mode = "flash"; S.page = "quiz"; S.results = false; S.reviewing = false; S.settings = false;
         if (W.FLASH && FLASH.reset) FLASH.reset();
         newRun();
       } else if (st === "game") {

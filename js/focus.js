@@ -325,6 +325,10 @@
     (box.querySelector(".fpgo, .fpx") || box.querySelector(".fwx")).focus();
   }
   function closeWhy() { WHY = null; const b = document.getElementById("fwbox"); if (b) b.remove(); }
+  // The charts window can also vanish when the screen behind it is redrawn. Forget it then, or it swallows taps meant for the
+  // "How many, and how" sheet, which uses the same buttons (found by random tapping, Dec 24).
+  const forget = () => { if (WHY && !document.getElementById("fwbox")) WHY = null; };
+  document.addEventListener("click", forget, true);
   document.addEventListener("click", (e) => {
     const inf = e.target.closest && e.target.closest(".fwinfo");
     if (inf) { e.stopPropagation(); const k = document.getElementById("fwkey"), open = k.hidden; k.hidden = !open; inf.setAttribute("aria-expanded", String(open)); return; }

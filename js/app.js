@@ -158,7 +158,8 @@ function render() {
         <button type="button" class="reason" data-act="mode" data-m="study" aria-pressed="${S.mode === "study"}"><i aria-hidden="true"></i><span>Study mode<small>See the answer and rationale after each question.</small></span></button>
         <button type="button" class="reason" data-act="mode" data-m="exam" aria-pressed="${S.mode === "exam"}"><i aria-hidden="true"></i><span>Exam mode<small>Timed. Answers and rationales appear only at the end, like the real test.${typeof testDay === "function" ? "<br><b>On test day:</b> " + testDay().note : ""}</small></span></button>
         <button type="button" class="reason" data-act="mode" data-m="flash" aria-pressed="${S.mode === "flash"}"><i aria-hidden="true"></i><span>Flashcards<small>See only the question, think of the answer, then flip the card and rate yourself.</small></span></button>
-      </fieldset>
+      </fieldset>${S.askMode ? `<div class="chconfirm" role="alertdialog" aria-labelledby="amq"><b id="amq">Switch to ${{ study: "Study mode", exam: "Exam mode", flash: "Flashcards" }[S.askMode]}?</b><span>You're partway through a set, and switching starts it over. Questions you've already answered still count in your scores.</span>
+        <div class="chrow"><button type="button" class="chno" data-act="modeno">Keep my set</button><button type="button" class="chyes" data-act="modeyes">Switch</button></div></div>` : ""}
       <label class="switch" for="reqOut"><input type="checkbox" id="reqOut" data-act="reqout" ${S.requireOut ? "checked" : ""}><span>Require ruling out before submitting<small>Final stays locked until you've ruled out the other three choices.</small></span></label>
       <p style="margin:0;font-size:13px;color:var(--muted)">Changing the mode starts a new set of questions.</p>
       ${window.viewSettings ? window.viewSettings() : ""}
@@ -265,6 +266,7 @@ function scrollToResult() {
   });
 }
 
+function setMode(m) { S.askMode = null; S.mode = m; S.build.mode = m; newRun(); }
 function newRun() { S.begun = true;   // the learner has chosen a set (see the chooser in demos.js)
   if (window.FLASH) FLASH.reset(); S.qi = 0; S.run = freshRun(S.set); S.results = false; S.reviewing = false; S.started = Date.now(); S.finishedMs = 0; S.fb = null; S.reason = null; }
 
@@ -309,12 +311,20 @@ document.addEventListener("click", (e) => {
   else if (a === "fbclose") { S.fb = null; }
   else if (a === "reason") { S.reason = Number(b.dataset.i); }
   else if (a === "send") { if (S.reason === null) return; S.fb = "sent"; S.reported[Q().id] = true; }
-  else if (a === "settings") { S.settings = true; }
-  else if (a === "unsure") { if (!c.done) c.unsure = !c.unsure; }
+  else if (a === "settings") { S.settings = true; S.askMode = null; }
+  else if (a === "unsure") { if (!c.done) { c.unsure = !c.unsure; const id = Q().id;   // saved right away, as "How it works" promises, even if the question is never answered
+    if (c.unsure && !RL[id]) { RL[id] = { reason: "unsure", streak: 0, added: Date.now() }; c.unsureNew = true; save("rtReviewList", RL); }
+    else if (!c.unsure && c.unsureNew) { delete RL[id]; c.unsureNew = false; save("rtReviewList", RL); } } }
   else if (a === "rladd") { RL[Q().id] = { reason: "manual", streak: 0, added: Date.now() }; save("rtReviewList", RL); c.note = "manual-add"; }
   else if (a === "rlremove") { delete RL[Q().id]; save("rtReviewList", RL); c.note = "manual-remove"; }
   else if (a === "setclose") { S.settings = false; }
-  else if (a === "mode") { if (S.mode !== b.dataset.m) { S.mode = b.dataset.m; S.build.mode = S.mode; newRun(); } }
+  else if (a === "mode") {   // asks first when a set is under way, so a stray tap can't wipe it (Ken, Dec 24)
+    if (S.mode === b.dataset.m) S.askMode = null;
+    else if (S.begun && !S.results && S.run.some((r) => r.done || r.sel)) S.askMode = b.dataset.m;
+    else setMode(b.dataset.m);
+  }
+  else if (a === "modeyes") { if (S.askMode) setMode(S.askMode); }
+  else if (a === "modeno") { S.askMode = null; }
   else if (a === "intro") { S.intro = true; S.settings = false; }
   else if (a === "introclose") { S.intro = false; markIntro(); }
   else if (a === "view") { S.view = Q().img; S.viewEv = false; S.zoom = 1; S.rot = true; }
@@ -326,6 +336,7 @@ document.addEventListener("click", (e) => {
   else if (a === "zout") { const i = ZOOMS.indexOf(S.zoom); if (i > 0) S.zoom = ZOOMS[i - 1]; }
   else if (a === "rot") { S.rot = !S.rot; S.zoom = 1; }
   render();
+  if (a === "mode" && S.askMode) { const y = document.querySelector('[data-act="modeno"]'); if (y) { y.focus(); y.scrollIntoView({ block: "nearest" }); } }
   if (a === "final" && S.mode === "study") scrollToResult();
   if (a === "view" || a === "evview" || a === "rot") { const v = document.querySelector('.viewer [data-act="vclose"]'); if (v) v.focus(); }
 });

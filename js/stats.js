@@ -167,7 +167,7 @@ function statsPage() {   // plain layout (used where the Otter Bay frame isn't l
 const STATS_ACTIONS = {
   stats: () => { S.page = S.page === "stats" ? "quiz" : "stats"; S.view = null; },
   backquiz: () => { S.page = "quiz"; },
-  src: (b) => { S.build.src = b.dataset.v; },
+  src: (b) => { S.build.src = b.dataset.v; S.build.auto = ""; },
   sec: (b) => { const k = b.dataset.v; S.build.secs[k] = !S.build.secs[k]; },
   focus: (b) => { if (S.build.focus === b.dataset.v) return; S.build.focus = b.dataset.v; S.build.secs = {}; S.build.doms = {}; S.build.tops = {}; },
   gsel: (b) => { const f = S.build.focus || "task", o = f === "domain" ? (S.build.doms = S.build.doms || {}) : f === "topic" ? (S.build.tops = S.build.tops || {}) : S.build.secs; o[b.dataset.v] = !o[b.dataset.v]; },
