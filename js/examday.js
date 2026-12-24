@@ -59,7 +59,37 @@
     return `<p class="exkey"><span class="exdot done">1</span>Answered <span class="exdot">2</span>Blank <span class="exdot flag">3</span>Flagged</p>
       <div class="exgrid">${show.map((i) => `<button type="button" class="exdot${blank(i) ? "" : " done"}${flag(i) ? " flag" : ""}${i === S.qi ? " here" : ""}" data-act="qpickto" data-i="${i}" ${i === S.qi ? 'aria-current="true"' : ""} aria-label="Question ${i + 1}, ${blank(i) ? "blank" : "answered"}${flag(i) ? ", flagged" : ""}">${i + 1}</button>`).join("") || `<p class="qpnone">None.</p>`}</div>`;
   }
-  W.OB_EXAMDAY = { rules, on, blank, flag, last, next, nextLabel, fin, row, dialog, chips, grid, move, reset: () => { S.exWalk = ""; S.exEnd = false; S.exMsg = ""; } };
+  /* The countdown (Ken, Dec 24): the real exam's time per question (js/exam_outline.js: 4 hours for 185 on the RT exam, and so on),
+     rounded up to a whole minute. At zero the exam ends and is scored; blanks are wrong. One warning: 15 minutes left on long sets, as
+     the CNA test gives, and 5 minutes or 1 minute on shorter ones. S.limit 0 = no countdown (an exam started before this existed). */
+  const MIN = 60000;
+  const limitFor = (n) => { const O = W.EXAM_OUTLINE; return O && n ? Math.ceil(n * parseInt(O.time, 10) * 60 / O.items) * MIN : 0; };
+  const left = () => Math.max(0, (S.limit || 0) - examMs());
+  const hms = (ms) => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+  const words = (ms) => { const t = Math.round(ms / MIN), h = Math.floor(t / 60), m = t % 60, p = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`; return [h && p(h, "hour"), (m || !h) && p(m, "minute")].filter(Boolean).join(" "); };
+  const clock = () => S.limit ? hms(left()) : hms(Math.floor(examMs() / 1000) * 1000);
+  const warnAt = () => S.limit >= 60 * MIN ? 15 * MIN : S.limit >= 15 * MIN ? 5 * MIN : S.limit >= 3 * MIN ? MIN : 0;
+  const low = () => !!S.limit && left() <= warnAt();
+  let tickAt = 0, noteEnd = 0;
+  function note() {   // drawn straight onto the page, so it never disturbs what the student is doing
+    const old = document.getElementById("exnote"), show = Date.now() < noteEnd && on() && S.page === "quiz" && !S.paused;
+    if (!show) { if (old) old.remove(); return; }
+    if (old) return;
+    const ph = document.getElementById("phone"), d = document.createElement("p"); d.id = "exnote"; d.setAttribute("role", "status"); ph.append(d); d.textContent = `${words(warnAt())} left`;
+  }
+  // Runs once a second. Returns true when the time is up.
+  function tick() {
+    const now = Date.now(), gap = tickAt ? now - tickAt : 0; tickAt = now;
+    if (!on() || S.page !== "quiz" || S.pausedAt) { note(); return false; }
+    if (gap > 15000) { S.away = (S.away || 0) + gap; pauseExam(); render(); return false; }   // the device was asleep: give the time back and wait on the paused screen
+    const t = document.getElementById("timer"); if (t) t.textContent = clock();
+    const b = document.querySelector(".exclock"); if (b) b.classList.toggle("low", low());
+    if (!S.limit) return false;
+    if (low() && !S.exWarned) { S.exWarned = true; noteEnd = now + 10000; }
+    note();
+    return left() <= 0;
+  }
+  W.OB_EXAMDAY = { limitFor, left, clock, words, low, tick,  rules, on, blank, flag, last, next, nextLabel, fin, row, dialog, chips, grid, move, reset: () => { S.exWalk = ""; S.exEnd = false; S.exMsg = ""; S.exWarned = false; S.timeUp = false; S.limit = !W.VET_MODE && S.mode === "exam" ? limitFor(S.set.length) : 0; } };
   Object.assign(W.PAGE_ACTIONS = W.PAGE_ACTIONS || {}, {
     exback: () => { if (S.qi > 0) { S.exWalk = ""; move(S.qi - 1); } },
     exjump: jump,

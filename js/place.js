@@ -19,7 +19,7 @@
     if (!ready || !S.begun || S.mini || !S.set.length) return;   // a one-topic flashcard peek from the Study List never replaces your set
     if (finished()) return drop();
     const run = {}; S.run.forEach((r, i) => { if (touched(r)) { run[i] = {}; FIELDS.forEach((f) => { if (r[f] != null) run[i][f] = r[f]; }); } });
-    try { localStorage.setItem(KEY, JSON.stringify({ demo: DEMO, mode: S.mode, qi: S.qi, end: !!S.exEnd, ms: S.mode === "exam" ? examMs() : 0, set: S.set.map((ix) => [QS[ix].id, QS[ix].ans]), run })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ demo: DEMO, mode: S.mode, qi: S.qi, end: !!S.exEnd, limit: S.limit || 0, warned: !!S.exWarned, ms: S.mode === "exam" ? examMs() : 0, set: S.set.map((ix) => [QS[ix].id, QS[ix].ans]), run })); } catch (e) {}
   }
   function restorePlace() {
     const p = read(); if (!p || !Array.isArray(p.set) || p.demo !== DEMO || !["study", "exam", "flash"].includes(p.mode)) return false;
@@ -30,7 +30,7 @@
       const q = QS[at.get(id)], r = freshRun([0])[0]; if (p.run && p.run[i] && q.ans === ans) Object.assign(r, p.run[i], { out: p.run[i].out || {} });
       set.push(at.get(id)); run.push(r); });
     if (!set.length) return false;
-    S.set = set; S.mode = p.mode; newRun(); S.run = run; S.qi = qi; S.exEnd = !!p.end;
+    S.set = set; S.mode = p.mode; newRun(); S.run = run; S.qi = qi; S.exEnd = !!p.end; S.limit = Number(p.limit) || 0; S.exWarned = !!p.warned;
     if (p.mode === "exam") run.forEach((r) => { if (r.done) { r.done = false; r.rec = true; } });   // from before answers could be changed: already in the stats
     S.started = Date.now() - (Number(p.ms) || 0);
     return true;
@@ -54,6 +54,8 @@
   const same = (a, b) => !!a && !!b && a.v === b.v && a.n === b.n;
   const keepTrail = () => { try { sessionStorage.setItem(SKEY, JSON.stringify(trail)); } catch (e) {} };
   const st = (d) => ({ obBack: d, app: NS });
+  // Mark this page's own spot in the browser's history at once: set any later, a quick reload would lose it.
+  const fresh = !(history.state && history.state.app === NS && history.state.obBack != null); if (fresh) history.replaceState(st(0), "");
   const push = (k) => { trail = trail.slice(0, idx + 1).concat(k); idx += 1; history.pushState(st(idx), ""); };
   const swap = (k) => { trail[idx] = k; };
   const jump = (to) => { expect = to; history.go(to - idx); };
@@ -99,6 +101,13 @@
     show(t); const k = here(); trail[idx] = k; keepTrail();
     if (back && idx > 0 && same(k, trail[idx - 1])) jump(idx - 1);   // never a Back press that does nothing
   }
+  // Reloaded before the page finished starting: still note the screen, so the reload comes back to it.
+  addEventListener("pagehide", () => {
+    if (live) return;
+    const h = history.state, d = h && h.app === NS && h.obBack != null ? h.obBack : 0; let t = [];
+    if (d) { try { t = JSON.parse(sessionStorage.getItem(SKEY)) || []; } catch (e) {} if (t.length < d) return; }
+    trail = t.slice(0, d).concat({ v: view(), n: 0 }); keepTrail();
+  });
   const later = () => { setTimeout(sync, 0); setTimeout(sync, 120); };   // some windows open just after the tap
   ["click", "keydown"].forEach((t) => document.addEventListener(t, later, true));
 
@@ -106,7 +115,7 @@
   const r0 = render;
   render = function () { endPeek(); const out = r0.apply(this, arguments); keepPlace(); return out; };
   const start = () => {
-    const s = history.state, mine = s && s.app === NS && s.obBack != null;
+    const s = history.state, mine = !fresh && s && s.app === NS && s.obBack != null;
     let old = null; if (mine) { try { old = JSON.parse(sessionStorage.getItem(SKEY)); } catch (e) {} }
     const was = old && old[s.obBack], got = restorePlace(); ready = true;
     // a reload returns to the screen you were on

@@ -85,7 +85,7 @@ function render() {
   phone.classList.toggle("themed", themed); document.documentElement.classList.toggle("obthemed", themed);
   if (T) [["bay", T.bay], ["buoy", T.accent], ["glass", T.glass], ["accentInk", T.accentInk]].forEach(([k, v]) => document.documentElement.style.setProperty("--t-" + k, v));
   const PAGE = window.PAGES && window.PAGES[S.page];
-  if (!PAGE) h += `<div class="appbar${exam && S.page === "quiz" && !S.results && !window.VET_MODE ? " inexam" : ""}">${window.PAGES && window.PAGES.home ? `<button type="button" class="homebtn" data-act="go" data-v="home" aria-label="Home">${window.APP_LABEL || "RRT"}</button>` : `<b>${window.APP_LABEL || "RRT"}</b>`}${exam && S.page === "quiz" && !S.results && !window.VET_MODE ? `<button type="button" class="mode exam exclock" data-act="${paused ? "expauseoff" : "expause"}" aria-label="${paused ? "Resume" : "Pause"} exam">${paused ? ICON_PLAY : ICON_PAUSE}<span>Exam <span id="timer">${fmt(examMs())}</span></span></button>`
+  if (!PAGE) h += `<div class="appbar${exam && S.page === "quiz" && !S.results && !window.VET_MODE ? " inexam" : ""}">${window.PAGES && window.PAGES.home ? `<button type="button" class="homebtn" data-act="go" data-v="home" aria-label="Home">${window.APP_LABEL || "RRT"}</button>` : `<b>${window.APP_LABEL || "RRT"}</b>`}${exam && S.page === "quiz" && !S.results && !window.VET_MODE ? `<button type="button" class="mode exam exclock${XD.low() ? " low" : ""}" data-act="${paused ? "expauseoff" : "expause"}" aria-label="${paused ? "Resume" : "Pause"} exam${S.limit ? `. ${XD.words(XD.left())} left` : ""}">${paused ? ICON_PLAY : ICON_PAUSE}<span>Exam <span id="timer">${XD.clock()}</span></span></button>`
       : `<span class="mode ${exam ? "exam" : S.mode === "flash" ? "flash" : ""}">${exam ? "Exam <span id=\"timer\">" + fmt((S.results ? S.finishedMs : examMs())) + "</span>" : S.mode === "flash" ? "Flashcards" : "Study"}</span>`}
     ${window.OB_QPICK && S.page === "quiz" && S.mode !== "flash" && !paused && !S.results && !S.reviewing && S.set.length > 1 ? OB_QPICK.button() : `<span class="count">${S.page === "stats" ? "Stats" : S.results && !S.reviewing ? "Results" : (S.mode === "flash" ? "Card " : "Question ") + (S.qi + 1) + " of " + S.set.length}</span>`}
     <button type="button" class="iconbtn" data-act="stats" aria-label="Stats and review list">${ICON.chart}</button>
@@ -100,7 +100,7 @@ function render() {
   } else if (paused) {   // the question is hidden while the clock is stopped
     const done = S.run.filter((r) => r.sel).length;
     h += `<div class="sheet"><div class="paused"><div class="pausedin" role="status"><span class="pausedic">${ICON_PAUSE}</span><h2>Exam paused</h2>
-      <p>The clock is stopped at <b>${fmt(examMs())}</b>. You've answered ${done} of ${S.set.length}.</p>
+      <p>The clock is stopped ${S.limit ? `with <b>${XD.clock()}</b> left` : `at <b>${XD.clock()}</b>`}. You've answered ${done} of ${S.set.length}.</p>
       <p class="pnote">${window.EXAM === "CNA" ? "The real test is timed, so try some practice exams without pausing." : "On the real test, you don't get extra time for breaks."}</p>
       <button type="button" class="btn" data-act="expauseoff">Resume exam</button><button type="button" class="btn grey" data-act="go" data-v="home">Go to Home</button></div></div></div>`;
   } else if (S.mode === "flash" && window.FLASH) {
@@ -108,7 +108,8 @@ function render() {
   } else if (S.results && !S.reviewing) {
     const correct = S.run.filter((r, i) => r.sel === QS[S.set[i]].ans).length;
     h += `<div class="sheet"><div class="results"><p class="eyebrow">${exam ? "Exam mode" : "Practice set"} · finished</p><h2>Your results</h2>
-      <div class="score"><div><b>${correct} / ${S.set.length}</b><span>correct</span></div><div><b>${fmt(S.finishedMs)}</b><span>total time</span></div></div>
+      ${exam && S.timeUp ? `<p class="timeup"><b>Time ran out, so the exam ended.</b> ${S.run.some((r) => r.blank) ? "Questions you didn't reach count as wrong." : "You answered every question."}</p>` : ""}
+      <div class="score"><div><b>${correct} / ${S.set.length}</b><span>correct</span></div><div><b>${fmt(S.finishedMs)}</b><span>${exam && S.limit ? `used, of ${XD.words(S.limit)}` : "total time"}</span></div></div>
       <div class="row"><button type="button" class="btn grey" data-act="go" data-v="stats">See your progress</button><button type="button" class="btn" data-act="buildask">Start a new set</button></div>
       <p style="margin:0;font-size:14px;color:var(--muted)">Review any question to see the answer and rationale, or to report a problem.</p>
       <ol class="rlist">${S.set.map((qx, i) => { const q = QS[qx], r = S.run[i], ok = r.sel === q.ans; return `<li><span class="mark ${ok ? "ok" : "no"}" aria-label="${ok ? "Correct" : "Incorrect"}">${ok ? ICON.ok : ICON.no}</span>
@@ -169,7 +170,7 @@ function render() {
     h += `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="setT"><h2 id="setT">Settings</h2>
       <fieldset><legend>Practice mode</legend>
         <button type="button" class="reason" data-act="mode" data-m="study" aria-pressed="${S.mode === "study"}"><i aria-hidden="true"></i><span>Study mode<small>See the answer and rationale after each question.</small></span></button>
-        <button type="button" class="reason" data-act="mode" data-m="exam" aria-pressed="${S.mode === "exam"}"><i aria-hidden="true"></i><span>Exam mode<small>Timed. Skip, go back and change answers until you finish. Answers and rationales appear only at the end.${typeof testDay === "function" ? "<br><b>On test day:</b> " + testDay().note : ""}</small></span></button>
+        <button type="button" class="reason" data-act="mode" data-m="exam" aria-pressed="${S.mode === "exam"}"><i aria-hidden="true"></i><span>Exam mode<small>A countdown at the real exam's pace. Skip, go back and change answers until you finish. Answers and rationales appear only at the end.${typeof testDay === "function" ? "<br><b>On test day:</b> " + testDay().note : ""}</small></span></button>
         <button type="button" class="reason" data-act="mode" data-m="flash" aria-pressed="${S.mode === "flash"}"><i aria-hidden="true"></i><span>Flashcards<small>See only the question, think of the answer, then flip the card and rate yourself.</small></span></button>
       </fieldset>${S.askMode ? `<div class="chconfirm" role="alertdialog" aria-labelledby="amq"><b id="amq">Switch to ${{ study: "Study mode", exam: "Exam mode", flash: "Flashcards" }[S.askMode]}?</b><span>You're partway through a set, and switching starts it over. ${S.mode === "exam" ? "Answers in an exam you haven't finished won't count in your scores." : "Questions you've already answered still count in your scores."}</span>
         <div class="chrow"><button type="button" class="chno" data-act="modeno">Keep my set</button><button type="button" class="chyes" data-act="modeyes">Switch</button></div></div>` : ""}
@@ -293,6 +294,13 @@ function examClock() {
   if (stop && !S.pausedAt) S.pausedAt = Date.now();
   else if (!stop && S.pausedAt) { S.away = (S.away || 0) + Date.now() - S.pausedAt; S.pausedAt = 0; }
 }
+// Answers are scored and saved to the stats only now; a blank is wrong in this exam only, never in your question stats.
+function endExam(timeUp) {
+  S.finishedMs = timeUp ? S.limit : examMs(); S.timeUp = timeUp;
+  S.run.forEach((r, i) => { if (r.done) return; r.done = true; if (!r.sel) r.blank = true; else if (!r.rec) recordAnswer(QS[S.set[i]], r); });
+  S.askFinish = S.settings = S.intro = false; S.scale = S.view = S.fb = null; if (window.OB_QPICK) OB_QPICK.state.open = false; if (typeof CALC !== "undefined") CALC.open = false;
+  S.results = true;
+}
 function pauseExam() {
   if (window.VET_MODE || S.mode !== "exam" || S.results || S.page !== "quiz" || S.paused) return false;
   S.paused = true; S.askFinish = false; S.scale = null; if (window.OB_QPICK) OB_QPICK.state.open = false; if (typeof CALC !== "undefined") CALC.open = false;
@@ -315,6 +323,7 @@ document.addEventListener("click", (e) => {
   else if (STATS_ACTIONS[a]) { if (STATS_ACTIONS[a](b) === false) return; }
   else if (a === "pick") {
     const l = b.dataset.l; if (c.done) return;
+    S.begun = true;   // answering anything means this set is under way, so its place is always kept
     if (c.out[l]) { c.out[l] = false; }          // tapping a ruled-out choice restores it
     else c.sel = c.sel === l ? null : l;
   }
@@ -346,10 +355,7 @@ document.addEventListener("click", (e) => {
   else if (a === "expauseoff") { S.paused = false; S.toTop = false; }
   else if (a === "finishask") { S.askFinish = true; }
   else if (a === "finishno") { S.askFinish = false; }
-  else if (a === "finishyes") {   // answers are scored and saved to the stats only now; a blank is wrong in this exam only, never in your question stats
-    S.run.forEach((r, i) => { if (r.done) return; r.done = true; if (!r.sel) r.blank = true; else if (!r.rec) recordAnswer(QS[S.set[i]], r); });
-    S.askFinish = false; S.results = true; S.finishedMs = examMs();
-  }
+  else if (a === "finishyes") endExam(false);
   else if (a === "restart") newRun();
   else if (a === "fb") { S.fb = "open"; S.reason = null; }
   else if (a === "fbclose") { S.fb = null; }
@@ -390,7 +396,7 @@ document.addEventListener("keydown", (e) => {
   render();
 });
 
-setInterval(() => { if (S.mode === "exam" && !S.results) { const t = document.getElementById("timer"); if (t) t.textContent = fmt(examMs()); } }, 1000);
+setInterval(() => { if (S.mode === "exam" && OB_EXAMDAY.tick()) { endExam(true); render(); } }, 1000);
 
 const holder = document.getElementById("holder");
 function fit() {
