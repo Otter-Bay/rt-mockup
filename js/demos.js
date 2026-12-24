@@ -32,17 +32,16 @@
     { k: "progress", t: "Your progress", s: "See what to work on next", icon: "sanddollar", map: "windward", at: [["home.progress", "Tap Progress at the bottom"], ["question.chart", "Or the chart button on any question"]],
       say: ["Open your charts.", "Find your weak spots and practice just those."], go: () => { S.page = "stats"; } },
   ];
-  let D = null, LIST = [], box = null, run = 0, timer = 0, paused = false, resume = null;
+  let D = null, LIST = [], box = null, run = 0, timer = 0;
   const ready = fetch(ROOT + "data/demos.json?v=" + (W.BUILD || "")).then((r) => r.json()).then((j) => { D = j[APP]; LIST = ALL.filter((f) => D[f.k]); }).catch(() => {});
   const seen = () => { try { return localStorage.getItem("obDemosSeen"); } catch (e) { return "1"; } }, mark = () => { try { localStorage.setItem("obDemosSeen", "1"); } catch (e) {} };
 
   // ---- one demo = a list of scenes: the places it lives, then the steps
   const scenes = (f) => {
-    const out = f.at.filter(([p]) => D.at[p]).map(([p, words], i) => ({ img: `at-${p.split(".")[0]}`, box: D.at[p], words, where: i ? "Also here" : "Find it here", ms: 2600 }));
-    D[f.k].forEach((b, i) => { if (f.say[i]) out.push({ img: `${f.k}-${i + 1}`, box: b, tap: !!b, words: f.say[i], ms: Math.max(3200, f.say[i].split(" ").length * 330 + 900) }); });
+    const out = f.at.filter(([p]) => D.at[p]).map(([p, words], i) => ({ img: `at-${p.split(".")[0]}`, box: D.at[p], words, where: i ? "Also here" : "Find it here" }));
+    D[f.k].forEach((b, i) => { if (f.say[i]) out.push({ img: `${f.k}-${i + 1}`, box: b, words: f.say[i] }); });
     return out; };
   const $ = (s) => box.querySelector(s);
-  const wait = (ms, id) => new Promise((ok) => { let left = ms, t0 = Date.now(); const go = () => { t0 = Date.now(); timer = setTimeout(() => ok(id === run), left); }; resume = () => go(); box._hold = () => { clearTimeout(timer); left -= Date.now() - t0; }; if (paused) { left = ms; } else go(); });
   // lean in on a point without showing past the edge of the screen
   const lean = (x, y, z) => { const c = (v) => Math.max(100 / z / 2, Math.min(100 - 100 / z / 2, v)); return `scale(${z}) translate(${(50 - c(x)).toFixed(2)}%, ${(50 - c(y)).toFixed(2)}%)`; };
 
@@ -51,67 +50,57 @@
     box = document.createElement("div"); box.id = "obdemo"; box.className = "viewer"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", label); box.innerHTML = inner; document.body.appendChild(box);
     const b = box.querySelector("[data-first]"); if (b) b.focus({ preventScroll: true });
   }
-  const close = () => { run++; clearTimeout(timer); paused = false; resume = null; if (box) box.remove(); box = null; };
+  const close = () => { run++; clearTimeout(timer); if (box) box.remove(); box = null; };
 
-  async function play(list, tour) {
-    const id = ++run; paused = false;
-    shell(`<div class="dbg"></div><div class="dtop"><div class="dbars">${list.map((f) => `<i data-k="${f.k}"><b></b></i>`).join("")}</div><button type="button" class="dx" data-d="all">${tour ? "Skip tour" : "Close"}</button></div>
-      <div class="dstage"><div class="dhead"><h2></h2><p></p></div><div class="dphone"><div class="dcam"><img class="dimg" alt=""><i class="dring"></i><i class="dclick"></i></div><span class="dptr" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M5 2l14 11-6.2.8L16.500 21l-3.300 1.400-3.500-7.200L5 19z" fill="#fff" stroke="#0b2036" stroke-width="1.700" stroke-linejoin="round"/></svg></span></div>
-      <div class="dcap" aria-live="polite"><em></em><span></span></div></div>
-      <div class="dctl"><button type="button" data-d="pause" data-first aria-pressed="false">Pause</button><button type="button" class="dmain" data-d="next">${tour ? "Skip this one" : "Skip"}</button></div>`, tour ? "Feature tour" : list[0].t + " demo");
-    const bars = [...box.querySelectorAll(".dbars i")];
-    for (let n = 0; n < list.length; n++) {
-      const f = list[n], sc = scenes(f), total = sc.reduce((a, s) => a + s.ms, 0) + 1300; let skipThis = false;
-      box._skip = () => { skipThis = true; clearTimeout(timer); if (paused) toggle(false); box._go && box._go(); };
-      const step = (ms) => Promise.race([wait(ms, id), new Promise((ok) => { box._go = () => ok(id === run); })]);
-      bars.forEach((b, i) => { b.className = i < n ? "done" : i === n ? "now" : ""; }); if (bars[n]) bars[n].style.setProperty("--ms", total + "ms");
-      $(".dbg").style.backgroundImage = `url(${MAP(f.map)})`; $(".dhead h2").textContent = f.t; $(".dhead p").textContent = f.s;
-      sc.concat(list[n + 1] ? scenes(list[n + 1]).slice(0, 1) : []).forEach((s) => { new Image().src = SHOT + s.img + ".webp"; });
-      // title card
-      box.classList.add("title"); $(".dcap em").textContent = ""; $(".dcap span").textContent = ""; $(".dimg").src = SHOT + sc[0].img + ".webp"; $(".dcam").style.transform = "none"; $(".dring").className = "dring"; $(".dptr").className = "dptr";
-      if (!(await step(1300))) return; box.classList.remove("title");
-      for (const s of sc) {
-        if (skipThis) break;
-        const [x, y, w, h] = s.box || [0, 0, 0, 0], cx = x + w / 2, cy = y + h / 2, ring = $(".dring"), ptr = $(".dptr"), cam = $(".dcam"), im = $(".dimg");
-        ring.className = "dring"; ptr.classList.remove("on"); $(".dclick").className = "dclick"; cam.style.transform = "none";
-        im.src = SHOT + s.img + ".webp"; $(".dcap em").textContent = s.where || ""; $(".dcap").classList.toggle("where", !!s.where); $(".dcap span").textContent = s.words;
-        if (!(await step(still ? 30 : 500))) return; if (skipThis) break;
-        if (s.box) {
-          const z = still ? 1 : Math.max(1, Math.min(s.where ? 1.22 : 1.3, 95 / (w + 3))); cam.style.transform = z > 1 ? lean(cx, cy, z) : "none";
-          ring.style.cssText = `left:${x - 1}%;top:${y - .6}%;width:${w + 2}%;height:${h + 1.2}%`; if (s.where) ring.classList.add("on");
-          Object.assign($(".dclick").style, { left: cx + "%", top: cy + "%" });
-          if (!(await step(still ? 30 : 560))) return; if (skipThis) break;
-          const a = $(".dphone").getBoundingClientRect(), c = cam.getBoundingClientRect(); ptr.style.left = (c.left - a.left + c.width * (cx + Math.min(w * .28, 12)) / 100) + "px"; ptr.style.top = (c.top - a.top + c.height * cy / 100) + "px"; ptr.classList.add("on");
-          if (!(await step(620))) return; if (skipThis) break;
-          $(".dclick").classList.add("on"); if (!s.where) ring.classList.add("on");
-          if (!(await step(s.ms - 1680))) return;
-        } else { if (!(await step(s.ms - 500))) return; }
-      }
-    }
-    if (id !== run) return;
-    tour ? theEnd() : pick(list[0]);
+  // The tour stops at every step and waits (Ken, Dec 23). Tap the gold button in the picture, tap the picture, or press Next.
+  function play(list, tour) {
+    run++; clearTimeout(timer);
+    shell(`<div class="dbg"></div><div class="dtop"><div class="dbars">${list.map(() => "<i><b></b></i>").join("")}</div><button type="button" class="dx" data-d="all">${tour ? "Skip tour" : "Close"}</button></div>
+      <div class="dstage"><div class="dhead"><h2></h2><p></p></div><div class="dphone" data-d="tap"><div class="dcam"><img class="dimg" alt=""><i class="dring"></i><i class="dclick"></i></div><span class="dptr" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M5 2l14 11-6.2.8L16.5 21l-3.3 1.4-3.5-7.2L5 19z" fill="#fff" stroke="#0b2036" stroke-width="1.7" stroke-linejoin="round"/></svg></span></div>
+      <div class="dcap" aria-live="polite"><em></em><span></span><small></small></div></div>
+      <div class="dctl"><button type="button" data-d="back">Back</button>${tour ? `<button type="button" data-d="skip">Skip this one</button>` : ""}<button type="button" class="dmain" data-d="next" data-first>Next</button></div>`, tour ? "Feature tour" : list[0].t + " demo");
+    const all = list.map(scenes), bars = [...box.querySelectorAll(".dbars i")]; let n = 0, i = 0, id = 0;
+    const later = (ms, fn) => { const k = id; setTimeout(() => { if (box && k === id && $(".dcam")) fn(); }, still ? 0 : ms); };
+    const show = (fresh) => {
+      id = ++run; const f = list[n], sc = all[n], s = sc[i], [x, y, w, h] = s.box || [0, 0, 0, 0], cx = x + w / 2, cy = y + h / 2, ring = $(".dring"), ptr = $(".dptr"), cam = $(".dcam");
+      bars.forEach((b, j) => { b.firstChild.style.width = (j < n ? 100 : j > n ? 0 : (i + 1) / sc.length * 100) + "%"; });
+      $("[data-d=back]").disabled = !n && !i; $("[data-d=next]").textContent = n === list.length - 1 && i === sc.length - 1 ? "Done" : "Next";
+      if (fresh) { $(".dbg").style.backgroundImage = `url(${MAP(f.map)})`; $(".dhead h2").textContent = f.t; $(".dhead p").textContent = f.s; const d = $(".dhead"); d.classList.remove("in"); void d.offsetWidth; d.classList.add("in"); }
+      ring.className = "dring"; ptr.classList.remove("on"); $(".dclick").className = "dclick"; cam.style.transform = "none";
+      $(".dimg").src = SHOT + s.img + ".webp"; $(".dcap em").textContent = s.where || ""; $(".dcap span").textContent = s.words; $(".dcap small").textContent = !n && !i ? "Tap the gold button, or Next, when you’re ready." : "";
+      const nx = sc[i + 1] || (all[n + 1] || [])[0]; if (nx) new Image().src = SHOT + nx.img + ".webp";
+      if (!s.box) return;
+      later(450, () => { const z = still ? 1 : Math.max(1, Math.min(s.where ? 1.22 : 1.3, 95 / (w + 3))); cam.style.transform = z > 1 ? lean(cx, cy, z) : "none";
+        ring.style.cssText = `left:${x - 1}%;top:${y - .6}%;width:${w + 2}%;height:${h + 1.2}%`; ring.classList.add("on"); Object.assign($(".dclick").style, { left: cx + "%", top: cy + "%" }); });
+      later(1150, () => { const a = $(".dphone").getBoundingClientRect(), c = cam.getBoundingClientRect(); ptr.style.left = (c.left - a.left + c.width * (cx + Math.min(w * .28, 12)) / 100) + "px"; ptr.style.top = (c.top - a.top + c.height * cy / 100) + "px"; ptr.classList.add("on"); });
+      later(1750, () => $(".dclick").classList.add("on"));
+    };
+    const end = () => { run++; tour ? theEnd() : pick(list[0]); };
+    box._next = () => { if (i < all[n].length - 1) { i++; show(); } else if (n < list.length - 1) { n++; i = 0; show(true); } else end(); };
+    box._back = () => { if (i) { i--; show(); } else if (n) { n--; i = all[n].length - 1; show(true); } if ($("[data-d=back]").disabled) $("[data-d=next]").focus(); };
+    box._skip = () => { if (n < list.length - 1) { n++; i = 0; show(true); } else end(); };
+    show(true);
   }
-  const toggle = (on) => { paused = on; const b = box && $("[data-d=pause]"); if (b) { b.textContent = on ? "Play" : "Pause"; b.setAttribute("aria-pressed", on); } box.classList.toggle("paused", on); if (on) box._hold && box._hold(); else resume && resume(); };
 
   function theEnd() { mark(); shell(`<div class="dbg" style="background-image:url(${MAP("lifeline")})"></div><div class="dcard"><img src="${ART}otter-lantern.webp" alt=""><h2>You’re ready to start</h2><p>Want to see one again? Tap <b>Feature demos</b> on Home, or in Settings, anytime.</p><button type="button" class="dmain" data-d="all" data-first>Start studying</button><button type="button" data-d="list">See a demo again</button></div>`, "End of the tour"); }
   function pick(done) {
     mark(); run++;
     shell(`<div class="dbg" style="background-image:url(${MAP("lamplight")})"></div><div class="dlist"><header><h2>Feature demos</h2><button type="button" class="dx" data-d="all">Close</button></header>
       ${done && done.go ? `<div class="ddone"><span>That was <b>${done.t}</b>.</span><button type="button" class="dmain" data-d="try" data-k="${done.k}" data-first>Try it now</button></div>` : ""}
-      <p>Pick one to watch. Each takes about 15 seconds.</p><div class="dgrid">${LIST.map((f) => `<button type="button" data-d="one" data-k="${f.k}"><img src="${f.icon ? ART + f.icon + ".webp" : ROOT + "head3d/thumb.jpg"}" alt=""><span><b>${f.t}</b><small>${f.s}</small></span></button>`).join("")}</div>
+      <p>Pick one. It waits for your tap at every step.</p><div class="dgrid">${LIST.map((f) => `<button type="button" data-d="one" data-k="${f.k}"><img src="${f.icon ? ART + f.icon + ".webp" : ROOT + "head3d/thumb.jpg"}" alt=""><span><b>${f.t}</b><small>${f.s}</small></span></button>`).join("")}</div>
       <button type="button" class="dall" data-d="tour">Play them all</button></div>`, "Feature demos");
   }
   const tour = () => ready.then(() => { if (D) play(LIST, true); });
   document.addEventListener("click", (e) => {
     const o = e.target.closest("[data-act=demos]"); if (o) { e.stopPropagation(); e.preventDefault(); if (W.S || typeof S !== "undefined") { S.settings = false; } render(); ready.then(() => { if (D) pick(); }); return; }
     const b = box && e.target.closest("#obdemo [data-d]"); if (!b) return; e.stopPropagation(); const a = b.dataset.d, f = LIST.find((x) => x.k === b.dataset.k);
-    if (a === "all") { mark(); close(); } else if (a === "next") box._skip(); else if (a === "pause") toggle(!paused); else if (a === "list") pick(); else if (a === "tour") play(LIST, true); else if (a === "one") play([f], false);
+    if (a === "all") { mark(); close(); } else if (a === "next" || a === "tap") box._next(); else if (a === "back") box._back(); else if (a === "skip") box._skip(); else if (a === "list") pick(); else if (a === "tour") play(LIST, true); else if (a === "one") play([f], false);
     else if (a === "try") { close(); f.go(); render(); }
   }, true);
   document.addEventListener("keydown", (e) => {
     if (!box) return; if (e.key === "Escape") { mark(); close(); return; }
-    if (e.key === "Tab") { const F = [...box.querySelectorAll("button")], i = F.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === F.length - 1) { e.preventDefault(); F[e.shiftKey ? F.length - 1 : 0].focus(); } }
-    if (e.key === "ArrowRight" && box._skip) box._skip();
+    if (e.key === "Tab") { const F = [...box.querySelectorAll("button:not(:disabled)")], i = F.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === F.length - 1) { e.preventDefault(); F[e.shiftKey ? F.length - 1 : 0].focus(); } }
+    if (e.key === "ArrowRight" && box._next) box._next(); if (e.key === "ArrowLeft" && box._back) box._back();
   }, true);
 
   const css = document.createElement("style");
@@ -120,7 +109,7 @@
 #obdemo .dbg{position:absolute;inset:-12px;background-size:cover;background-position:50% 40%;filter:blur(2px) brightness(.62);transition:background-image .5s}
 #obdemo>*:not(.dbg){position:relative}
 #obdemo button{font:700 16px/1.2 var(--font,sans-serif);min-height:46px;padding:8px 18px;border-radius:23px;border:2px solid #fff;background:#0b2036b3;color:#fff;cursor:pointer}#obdemo .dmain{background:#ffd873;border-color:#ffd873;color:#3a2100}#obdemo :focus-visible{outline:3px solid #fff;outline-offset:3px}
-.dtop{display:flex;align-items:center;gap:12px}.dbars{flex:1;display:flex;gap:4px}.dbars i{flex:1;height:5px;border-radius:3px;background:#ffffff59;overflow:hidden}.dbars b{display:block;height:100%;width:0;background:#ffd873}.dbars .done b{width:100%}.dbars .now b{animation:dbar var(--ms) linear forwards}#obdemo.paused .dbars b{animation-play-state:paused}@keyframes dbar{to{width:100%}}
+.dtop{display:flex;align-items:center;gap:12px}.dbars{flex:1;display:flex;gap:4px}.dbars i{flex:1;height:5px;border-radius:3px;background:#ffffff59;overflow:hidden}.dbars b{display:block;height:100%;width:0;background:#ffd873;transition:width .4s}
 #obdemo .dx{min-height:44px;padding:6px 14px;font-size:15px}
 .dstage{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;justify-items:center;padding:10px 0}
 .dhead{text-align:center;text-shadow:0 2px 8px #0b2036}.dhead h2{font-size:clamp(24px,7vw,32px)}.dhead p{margin:3px 0 0;font-size:16px}
@@ -130,8 +119,8 @@
 .dclick{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid #ffc933;opacity:0}.dclick.on{animation:dclick .7s ease-out}@keyframes dclick{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.7)}}
 .dptr{position:absolute;left:78%;top:88%;margin:-3px 0 0 -7px;opacity:0;transition:left .55s cubic-bezier(.4,0,.2,1),top .55s cubic-bezier(.4,0,.2,1),opacity .2s;filter:drop-shadow(0 3px 4px #0008);pointer-events:none}.dptr.on{opacity:1}
 .dcap{width:min(100%,440px);min-height:98px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;background:#0b2036e6;border-radius:16px;padding:9px 14px;font-size:18px;line-height:1.35;font-weight:700}.dcap em{font-style:normal;font-size:14px;color:#ffd873}.dcap em:empty{display:none}
-#obdemo.title .dcap{visibility:hidden}#obdemo.title .dphone{opacity:.25;transform:scale(.94)}#obdemo.title .dhead{animation:dhead .5s ease-out}@keyframes dhead{from{opacity:0;transform:translateY(14px) scale(.96)}}
-.dctl{display:flex;justify-content:center;gap:10px}.dctl button{min-width:128px}
+.dhead.in{animation:dhead .6s ease-out}.dphone{cursor:pointer}.dcap small{font-size:15px;font-weight:400}.dcap small:empty{display:none}#obdemo button:disabled{opacity:.45;cursor:default}@keyframes dhead{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.dctl{display:flex;justify-content:center;gap:10px}.dctl button{flex:0 1 auto;min-width:84px;white-space:nowrap}.dctl .dmain{min-width:112px}
 .dcard{margin:auto;max-width:400px;background:#fffdf9;color:#17323f;border-radius:24px;padding:22px 22px 24px;text-align:center;display:grid;gap:12px;justify-items:center}.dcard img{width:150px;height:150px}.dcard h2{font-size:28px}.dcard p{margin:0;font-size:17px;line-height:1.45}#obdemo .dcard button{width:100%}#obdemo .dcard button:not(.dmain){background:none;color:#17323f;border-color:#17323f}
 #obdemo .dcard :focus-visible,#obdemo .dlist :focus-visible{outline-color:#17323f}
 .dlist{margin:auto;width:min(100%,760px);max-height:100%;overflow:auto;background:#fffdf9;color:#17323f;border-radius:22px;padding:16px}.dlist header{display:flex;justify-content:space-between;align-items:center;gap:10px}.dlist h2{font-size:26px}#obdemo .dlist .dx,#obdemo .dall{background:none;color:#17323f;border-color:#17323f}.dlist p{margin:8px 0 12px;font-size:16px}
@@ -139,11 +128,12 @@
 .ddone{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fdeec2;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:16px}
 .way.demoway{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:72px}.way.demoway img{width:48px;height:48px}.way.demoway .arctext{display:flex;flex-direction:column;gap:2px}.way.demoway .arctext,.way.demoway b{color:#17323f;opacity:1}.way.demoway .arctext span{color:#4b5a62}
 @media(min-width:860px) and (min-height:520px){.dstage{grid-template-columns:auto minmax(0,440px);grid-template-rows:1fr auto auto 1fr;column-gap:56px;justify-content:center;justify-items:start}.dphone{grid-row:1/5;grid-column:1}.dhead{grid-row:2;grid-column:2;text-align:left}.dhead h2{font-size:44px}.dhead p{font-size:20px}.dcap{grid-row:3;grid-column:2;text-align:left;font-size:22px;padding:14px 20px;margin-top:10px;min-height:104px}.dcap em{font-size:16px}}
+@media(max-width:400px){.dctl{gap:7px}#obdemo .dctl button{padding:8px 12px;min-width:70px;font-size:15px}#obdemo .dctl .dmain{min-width:96px}}
 @media(max-height:520px){.dhead p{display:none}.dstage{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px;justify-items:start}.dphone{grid-row:1/3;grid-column:1}.dhead{text-align:left}.dcap{align-self:center}}
 @media(prefers-reduced-motion:reduce){#obdemo *{animation:none!important;transition:none!important}.dring.on{box-shadow:0 0 0 2000px #0b203699}}`;
   document.head.appendChild(css);
   const tile = () => `<button type="button" class="way demoway" data-act="demos"><img src="${ART}otter-lantern.webp" alt=""><span class="arctext"><b>Feature demos</b><span>Quick looks at what the app can do</span></span></button>`;
-  W.OB_DEMOS = { tour, pick: () => ready.then(() => pick()), tile, get state() { return { run, paused }; } };
+  W.OB_DEMOS = { tour, pick: () => ready.then(() => pick()), tile, get state() { return { run }; } };
   if (typeof render === "function") render();
   if (LIVE && !PREVIEW && !seen() && !W.VET_MODE) setTimeout(tour, 600);
 })();
