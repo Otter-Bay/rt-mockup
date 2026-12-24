@@ -263,3 +263,8 @@ html[data-view="phone"] #phone .appbar.inexam .iconbtn[data-act="stats"] { displ
 .exdot { min-width: 44px; height: 44px; border-radius: 22px; border: 2px solid #8492A0; background: #fff; color: #24313E; font: inherit; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
 button.exdot { cursor: pointer; } .exdot.done { background: var(--accent); border-color: var(--accent); color: #fff; } .exdot.flag { box-shadow: 0 0 0 3px #E8A317; } .exdot.here { outline: 3px solid #12202E; outline-offset: 3px; }
 .exkey { margin: 0; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 14px; } .exkey .exdot { min-width: 26px; width: 26px; height: 26px; font-size: 12px; display: inline-grid; place-items: center; } .exkey .exdot:not(:first-child) { margin-left: 8px; }
+
+/* exam countdown */
+#phone .exclock.low { background: #8A2E08; } #timer { font-variant-numeric: tabular-nums; }
+#exnote { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); z-index: 55; margin: 0; padding: 10px 20px; border-radius: 22px; background: #8A2E08; color: #fff; font-size: 16px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.28); pointer-events: none; }
+.timeup { margin: 0; padding: 12px 14px; border-radius: 12px; background: #FDECE2; color: #5F1F05; font-size: 15px; line-height: 1.4; }
