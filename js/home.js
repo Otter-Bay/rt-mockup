@@ -71,7 +71,6 @@
     const att = Object.values(ST).length, cor = Object.values(ST).filter((x) => x.lastCorrect).length;
     const rl = QS.filter((q) => RL[q.id]).length;
     const pct = QS.length ? Math.round(answered / QS.length * 100) : 0;
-    const next = Math.min(10, QS.length - answered) || 10;
     return `<div class="ob" style="${themeVars()}">
       ${topbar()}
       <div class="obscroll">
@@ -81,8 +80,8 @@
           <figure class="hero"><img src="${PH.src}" alt="${PH.alt}" width="960" height="1024"></figure>
           <div class="today">
                 <p class="tl">${TH.app} practice</p>
-                <p class="tb">${answered ? `${next} new question${next === 1 ? "" : "s"}${rl ? ` and ${rl} from your review list` : ""}` : "Start with 10 questions to see where you stand"}</p>
-                <button type="button" class="obstart" data-act="go" data-v="quiz">${answered ? "Keep going" : "Start practicing"}</button>
+                <p class="tb">Pick how many questions you want: 20, 50, 100 or any number.${rl ? ` We’ll mix in some from your review list (${rl}).` : ""}</p>
+                <button type="button" class="obstart" data-act="startset">${answered ? "Keep going" : "Start practicing"}</button>
               </div>
         </section>` : ""}
         <section class="obsec">
@@ -166,14 +165,16 @@
 
   window.PAGES = Object.assign(window.PAGES || {}, { home, products, stats });
   window.PAGE_ACTIONS = Object.assign(window.PAGE_ACTIONS || {}, {
+    // the big Home button: finish the set you're in, or choose how many questions for a new one
+    startset: () => { const mid = S.begun && !S.results && S.run.some((r) => r.done) && !S.run.every((r) => r.done); if (mid || !window.OB_START) { S.page = "quiz"; return; } OB_START.open(); return false; },
     go: (b) => {
       const v = b.dataset.v;
       if (v === "home" || v === "products") S.page = v;
-      else if (v === "quiz") { S.page = "quiz"; }
+      else if (v === "quiz") { if (!S.begun && window.OB_START) { OB_START.open(); return false; } S.page = "quiz"; }
       else if (v === "stats" || v === "build") { S.page = "stats"; }
       else if (v === "review") { S.build.src = "review"; S.page = "stats"; }
       else if (v === "new") { S.build.src = "new"; S.page = "stats"; }
-      else if (v === "exam") { S.mode = "exam"; S.build.mode = "exam"; S.set = ALL.slice(); newRun(); S.page = "quiz"; }
+      else if (v === "exam") { if (window.OB_START) { OB_START.open({ mode: "exam" }); return false; } S.mode = "exam"; S.build.mode = "exam"; S.set = ALL.slice(); newRun(); S.page = "quiz"; }
       const sc = document.querySelector(".obscroll"); if (sc) sc.scrollTop = 0;
     },
   });

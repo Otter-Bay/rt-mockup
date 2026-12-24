@@ -22,7 +22,7 @@ const ZOOMS = [1, 1.5, 2, 3];
 const freshRun = (set) => set.map(() => ({ out: {}, sel: null, done: false, unsure: false, note: null }));
 const S = { page: window.START_PAGE || "quiz", mode: "study", requireOut: false, intro: !window.VET_MODE && !seenIntro(), settings: false, set: [], qi: 0, run: [], results: false, reviewing: false,
   started: Date.now(), finishedMs: 0, fb: null, reason: null, reported: {}, view: null, viewEv: false, scale: null, zoom: 1, rot: true,
-  build: { src: "all", secs: {}, mode: "study", count: "10", fmt: {}, lvls: {}, ages: {} }, loadError: null };
+  build: { src: "all", secs: {}, mode: "study", count: "20", fmt: {}, lvls: {}, ages: {} }, loadError: null };
 const Q = () => QS[S.set[S.qi]];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ICON = {
@@ -265,7 +265,8 @@ function scrollToResult() {
   });
 }
 
-function newRun() { if (window.FLASH) FLASH.reset(); S.qi = 0; S.run = freshRun(S.set); S.results = false; S.reviewing = false; S.started = Date.now(); S.finishedMs = 0; S.fb = null; S.reason = null; }
+function newRun() { S.begun = true;   // the learner has chosen a set (see the chooser in demos.js)
+  if (window.FLASH) FLASH.reset(); S.qi = 0; S.run = freshRun(S.set); S.results = false; S.reviewing = false; S.started = Date.now(); S.finishedMs = 0; S.fb = null; S.reason = null; }
 
 document.addEventListener("change", (e) => {
   if (e.target.dataset && e.target.dataset.act === "reqout") { S.requireOut = e.target.checked; render(); }
@@ -351,5 +352,5 @@ fit();
 render();
 (window.EMBEDDED_QUESTIONS ? Promise.resolve(window.EMBEDDED_QUESTIONS) : fetch("data/questions.json", { cache: "no-cache" })
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }))
-  .then((d) => { QS = d.questions.map(adapt); ALL = QS.map((_, i) => i); S.set = ALL.slice(); newRun(); (window.AFTER_LOAD || []).forEach((f) => f()); render(); if (window.vetAfterLoad) vetAfterLoad(); })
+  .then((d) => { QS = d.questions.map(adapt); ALL = QS.map((_, i) => i); S.set = ALL.slice(); newRun(); S.begun = false; (window.AFTER_LOAD || []).forEach((f) => f()); render(); if (window.vetAfterLoad) vetAfterLoad(); })
   .catch((e) => { S.loadError = String(e); render(); });

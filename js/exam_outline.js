@@ -40,9 +40,11 @@
     for (const d in dw) { const tw = {}; for (const k in W) if (k.split("-")[0] === d) tw[k] = W[k]; Object.assign(out, share(dc[d], tw)); } return out; };
   // A mixed set of n questions (positions in QS): each task gets its share, new questions first, shuffled. Short tasks are topped up from the rest.
   window.OB_MIX = (n, from) => {
-    const shuf = (a) => a.map((v) => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]), fresh = (a) => { const m = shuf(a), t = (i) => !ST[QS[i].id]; return m.filter(t).concat(m.filter((i) => !t(i))); };
+    const shuf = (a) => a.map((v) => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]), fresh = (a) => { const m = shuf(a), t = (i) => !ST[QS[i].id]; return m.filter(t).concat(m.filter((i) => !t(i))); }, rev = (i) => typeof RL !== "undefined" && !!RL[QS[i].id];
+    // about a quarter of each task's share comes from the review list, when there is one
+    const take = (a, k) => { const r = shuf(a.filter(rev)).slice(0, Math.floor(k / 4 + Math.random())), h = new Set(r); return r.slice(0, k).concat(fresh(a.filter((i) => !h.has(i))).slice(0, Math.max(0, k - r.length))); };
     const c = o.split(n), by = {}; from.forEach((i) => { (by[QS[i].sec] = by[QS[i].sec] || []).push(i); });
-    const got = Object.keys(by).flatMap((k) => fresh(by[k]).slice(0, c[k] || 0)), have = new Set(got);
+    const got = Object.keys(by).flatMap((k) => take(by[k], c[k] || 0)), have = new Set(got);
     return shuf(got.concat(fresh(from.filter((i) => !have.has(i))).slice(0, Math.max(0, n - got.length)))); };
   window.EXAM_OUTLINE = o; window.EXAM_WEIGHTS = W; window.EXAM_OF = o.of || "the exam"; window.EXAM_OFS = o.ofs || "exam";
 })();

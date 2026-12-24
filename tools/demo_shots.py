@@ -47,12 +47,12 @@ with sync_playwright() as p:
         page("[...document.querySelectorAll('h2')].find(b=>/^Ways to/.test(b.textContent)).scrollIntoView({block:'start'})")
         place("ways", {"guides": ".binway", "exam": ".way[data-v=exam]", "head": ".h3way", "build": ".way[data-v=build]"})
         g.goto(f"http://127.0.0.1:8175/{path}", wait_until="domcontentloaded"); g.wait_for_timeout(1500); g.add_style_tag(content=".coachtoast,.scrollhint,[class*=scrollhint],#scrollhint{display:none!important}")
-        page("S.intro=false;S.mode='study';S.set=QS.slice(0,20).map((q,i)=>i);S.page='quiz';S.results=false;S.qi=0;newRun();render()")
+        page("S.intro=false;S.mode='study';S.begun=true;S.set=QS.slice(0,20).map((q,i)=>i);S.page='quiz';S.results=false;S.qi=0;newRun();render()")
         place("question", {"flash": "~^Flashcard$", "ask": ".appbar .askbtn", "chart": ".appbar [data-act=stats]"})
         page("S.page='bin';PAGE_ACTIONS.binseed({dataset:{}});PAGE_ACTIONS.binhome({dataset:{}});render()")
         place("list", {"all": ".sglink.big", "guide": ".sglink:not(.big)", "jingle": "~^Jingle$", "game": "~^Game$", "flash": "~^Flashcard$"})
         # questions
-        page("S.mode='study';S.set=QS.slice(0,20).map((q,i)=>i);S.page='quiz';S.results=false;S.qi=0;newRun();render()")
+        page("S.mode='study';S.begun=true;S.set=QS.slice(0,20).map((q,i)=>i);S.page='quiz';S.results=false;S.qi=0;newRun();render()")
         ans = X("QS[S.set[0]].ans"); wrong = "ABCD".replace(ans, "")[0]
         shot("practice", f"~^{ans}$"); click(f"~^{ans}$"); shot("practice", "~Final"); click("~Final"); g.wait_for_timeout(900); shot("practice")
         # flashcards

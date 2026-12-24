@@ -5,7 +5,7 @@
    Add new buttons by giving them data-act="..." and handling them in STATS_ACTIONS below. */
 
 let RL_ALL = false;
-const COUNTS = ["10", "20", "50", "100"], MAXSET = 2000;
+const COUNTS = ["20", "50", "100"], MAXSET = 2000;
 (function () { const st = document.createElement("style"); st.textContent = ".asksheet { gap: 14px; } .askhint { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; } .startrow { display: flex; flex-direction: column; gap: 8px; }"; document.head.appendChild(st); })();
 const DOM_NAMES = { RRT: { I: "Patient data", II: "Equipment and safety", III: "Interventions" } };
 const domName = (d) => (QS.find((q) => q.domain === d && q.domName) || {}).domName || (DOM_NAMES[window.EXAM || "RRT"] || {})[d] || "";
@@ -36,7 +36,7 @@ function matching() { return ALL.filter((i) => sourceOK(QS[i]) && filterOK(QS[i]
    the same choices as the charts' practice-set tray (Nov 9 meeting). Asking for more than the filters match
    tops the set up with questions not tried yet from outside the filters. */
 function buildSet() {
-  const m = matching(), want = Number(S.build.count) || 10;
+  const m = matching(), want = Number(S.build.count) || 20;
   if (m.length === ALL.length && window.OB_MIX) return OB_MIX(Math.min(want, m.length), m);   // nothing filtered: mix it like the real exam
   if (m.length >= want) return m.slice(0, want);
   const have = new Set(m), others = ALL.filter((i) => !have.has(i));
@@ -45,7 +45,7 @@ function buildSet() {
 function startLabel() { return matching().length ? "Start practice" : "No questions match"; }
 function askSheet() {
   if (!S.askSet) return "";
-  const m = matching().length, want = Number(S.build.count) || 10, total = Math.min(want, ALL.length), extra = Math.max(0, total - m), mode = S.build.mode;
+  const m = matching().length, want = Number(S.build.count) || 20, total = Math.min(want, ALL.length), extra = Math.max(0, total - m), mode = S.build.mode;
   const noun = mode === "flash" ? "card" : "question";
   return `<div class="scrim"><div class="dialog asksheet" role="dialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT">How many, and how</h2>
     <div class="fwopts"><div class="fwrow"><span class="fwlbl">How many</span><div class="fwseg" role="group" aria-label="How many questions">${COUNTS.map((v) => `<button type="button" class="fwcnt" data-act="count" data-v="${v}" aria-pressed="${String(want) === v}">${v}</button>`).join("")}</div></div>
@@ -59,8 +59,8 @@ function askSheet() {
 
 // typing a number updates the Start button right away
 document.addEventListener("input", (e) => {
-  if (e.target.id !== "askn") return; const n = Math.max(0, Math.min(MAXSET, Math.floor(Number(e.target.value) || 0))); S.build.count = String(n || 10);
-  const t = Math.min(n || 10, ALL.length), noun = S.build.mode === "flash" ? "card" : "question", b = document.querySelector(".asksheet .fwsetgo"); if (b) b.textContent = `Start ${t} ${noun}${t === 1 ? "" : "s"}`;
+  if (e.target.id !== "askn") return; const n = Math.max(0, Math.min(MAXSET, Math.floor(Number(e.target.value) || 0))); S.build.count = String(n || 20);
+  const t = Math.min(n || 20, ALL.length), noun = S.build.mode === "flash" ? "card" : "question", b = document.querySelector(".asksheet .fwsetgo"); if (b) b.textContent = `Start ${t} ${noun}${t === 1 ? "" : "s"}`;
   document.querySelectorAll('.asksheet .fwcnt').forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === S.build.count)));
 });
 

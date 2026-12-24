@@ -67,8 +67,8 @@
       S.build.focus = by; S.build.secs = by === "task" ? { [key]: true } : {}; S.build.doms = by === "domain" ? { [key]: true } : {}; S.build.tops = by === "topic" ? { [key]: true } : {};
       S.build.src = b.dataset.src || "all";
       if (!matching().length) S.build.src = "all";
-      const set = buildSet(); if (!set.length) return false;
-      S.set = set; S.mode = S.build.mode; newRun(); S.page = "quiz";
+      if (!matching().length) return false;
+      S.page = "stats"; S.askSet = true;   // ask how many first (Ken, Dec 23)
     },
   });
 
@@ -187,15 +187,21 @@
     return `<div class="fwtray" role="region" aria-label="My practice set">${setCoach(n)}<div class="fwchips">${[...sel].map((s) => `<button type="button" class="fwchip" data-s="${esc(s)}" aria-label="Remove ${esc(selName(s))}"><span class="fwdot" style="background:${BYCOLOR[s.split("|")[0]]}"></span>${esc(selName(s))} <b aria-hidden="true">×</b></button>`).join("")}</div>
       ${setOpts(n, sel.size)}</div>`;
   }
-  /* How many, and how (Nov 9 meeting): pick 10, 20 or 50 and Study, Exam or Flashcards right here, or cancel.
+  /* How many, and how (Nov 9 meeting): pick 20, 50 or 100 (or type any number) and Study, Exam or Flashcards right here, or cancel.
      Asking for more than the ticked areas hold tops the set up with questions not tried yet from other areas. */
   const MODES = [["study", "Study"], ["exam", "Exam"], ["flash", "Flashcards"]];
-  function setCount() { return Number(WHY.count || S.build.count || 10) || 10; }
+  function setCount() { return Number(WHY.count || S.build.count || 20) || 20; }
+  document.addEventListener("input", (e) => {   // typing a number updates the Start button right away
+    if (e.target.id !== "fwtype") return; const n = Math.max(0, Math.min(2000, Math.floor(Number(e.target.value) || 0))) || 20; WHY.count = String(n);
+    const t = Math.min(n, ALL.length), noun = setMode() === "flash" ? "card" : "question", b = document.querySelector(".fwtray .fwsetgo"); if (b && !b.disabled) b.textContent = `Start ${t} ${noun}${t === 1 ? "" : "s"}`;
+    document.querySelectorAll(".fwtray .fwcnt").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.n === WHY.count)));
+  });
   function setMode() { return WHY.mode || S.build.mode || "study"; }
   function setOpts(n, areas) {
     const want = setCount(), mode = setMode(), extra = Math.max(0, Math.min(want, ALL.length) - n), total = Math.min(want, ALL.length);
     const noun = mode === "flash" ? "card" : "question";
-    return `<div class="fwopts"><div class="fwrow"><span class="fwlbl">How many</span><div class="fwseg" role="group" aria-label="How many questions">${["10", "20", "50"].map((v) => `<button type="button" class="fwcnt" data-n="${v}" aria-pressed="${String(want) === v}">${v}</button>`).join("")}</div></div>
+    return `<div class="fwopts"><div class="fwrow"><span class="fwlbl">How many</span><div class="fwseg" role="group" aria-label="How many questions">${["20", "50", "100"].map((v) => `<button type="button" class="fwcnt" data-n="${v}" aria-pressed="${String(want) === v}">${v}</button>`).join("")}</div></div>
+      <div class="fwrow"><label class="fwlbl" for="fwtype">Or type it</label><input id="fwtype" class="askn" type="number" inputmode="numeric" min="1" max="2000" placeholder="Any number" value="${["20", "50", "100"].includes(String(want)) ? "" : want}"></div>
       <div class="fwrow"><span class="fwlbl">How</span><div class="fwseg" role="group" aria-label="Practice mode">${MODES.map(([k, l]) => `<button type="button" class="fwmode" data-m="${k}" aria-pressed="${mode === k}">${l}</button>`).join("")}</div></div>
       ${want > ALL.length ? `<p class="askhint">This mock-up has only ${ALL.length} sample questions, so a set tops out at ${ALL.length}. The full app will have more.</p>` : ""}
       ${n && extra ? `<p class="fwextra">${areas === 1 ? "This area has" : "These areas have"} ${n} question${n === 1 ? "" : "s"}, so ${extra} new one${extra === 1 ? "" : "s"} from other areas ${extra === 1 ? "is" : "are"} added.</p>` : ""}

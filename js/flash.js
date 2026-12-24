@@ -1,7 +1,7 @@
 /* Flashcards (Nov 9, 2026). Owner: Ken + Claude.
    A third practice mode beside Study and Exam. Each card shows only the question; the learner thinks of the
    answer, taps Show answer, then rates themselves: Got it, Partly, or Missed it.
-   Cards are picked exactly like Study questions (the practice-set builder, its filters, and its 10/20/50 count).
+   Cards are picked exactly like Study questions (the practice-set builder, its filters, and its count).
    Ratings are self-graded, so they never change % correct or the charts. Missed and Partly cards go on the
    review list (as "missed" and "not sure"); Got it counts toward clearing a card already on the list.
    Load before app.js. app.js draws FLASH.card() when S.mode === "flash". */
