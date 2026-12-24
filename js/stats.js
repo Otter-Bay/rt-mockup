@@ -5,7 +5,7 @@
    Add new buttons by giving them data-act="..." and handling them in STATS_ACTIONS below. */
 
 let RL_ALL = false;
-const COUNTS = ["10", "20", "50"];
+const COUNTS = ["10", "20", "50", "100"], MAXSET = 2000;
 (function () { const st = document.createElement("style"); st.textContent = ".asksheet { gap: 14px; } .askhint { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; } .startrow { display: flex; flex-direction: column; gap: 8px; }"; document.head.appendChild(st); })();
 const DOM_NAMES = { RRT: { I: "Patient data", II: "Equipment and safety", III: "Interventions" } };
 const domName = (d) => (QS.find((q) => q.domain === d && q.domName) || {}).domName || (DOM_NAMES[window.EXAM || "RRT"] || {})[d] || "";
@@ -37,6 +37,7 @@ function matching() { return ALL.filter((i) => sourceOK(QS[i]) && filterOK(QS[i]
    tops the set up with questions not tried yet from outside the filters. */
 function buildSet() {
   const m = matching(), want = Number(S.build.count) || 10;
+  if (m.length === ALL.length && window.OB_MIX) return OB_MIX(Math.min(want, m.length), m);   // nothing filtered: mix it like the real exam
   if (m.length >= want) return m.slice(0, want);
   const have = new Set(m), others = ALL.filter((i) => !have.has(i));
   return m.concat(others.filter((i) => !ST[QS[i].id]), others.filter((i) => ST[QS[i].id])).slice(0, want);
@@ -48,12 +49,20 @@ function askSheet() {
   const noun = mode === "flash" ? "card" : "question";
   return `<div class="scrim"><div class="dialog asksheet" role="dialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT">How many, and how</h2>
     <div class="fwopts"><div class="fwrow"><span class="fwlbl">How many</span><div class="fwseg" role="group" aria-label="How many questions">${COUNTS.map((v) => `<button type="button" class="fwcnt" data-act="count" data-v="${v}" aria-pressed="${String(want) === v}">${v}</button>`).join("")}</div></div>
+      <div class="fwrow"><label class="fwlbl" for="askn">Or type it</label><input id="askn" class="askn" type="number" inputmode="numeric" min="1" max="${MAXSET}" placeholder="Any number" value="${COUNTS.includes(String(want)) ? "" : want}"></div>
       <div class="fwrow"><span class="fwlbl">How</span><div class="fwseg" role="group" aria-label="Practice mode">${[["study", "Study"], ["exam", "Exam"], ["flash", "Flashcards"]].map(([k, l]) => `<button type="button" class="fwmode" data-act="bmode" data-v="${k}" aria-pressed="${mode === k}">${l}</button>`).join("")}</div></div>
       <p class="askhint">${mode === "exam" ? "Timed, with answers at the end." : mode === "flash" ? "Just the question: think of the answer, flip the card, rate yourself." : "See the answer and why after each question."}</p>
       ${want > ALL.length ? `<p class="askhint">This mock-up has only ${ALL.length} sample questions, so a set tops out at ${ALL.length}. The full app will have more.</p>` : ""}
       ${extra ? `<p class="fwextra">Your choices match ${m} question${m === 1 ? "" : "s"}, so ${extra} new one${extra === 1 ? "" : "s"} from other areas ${extra === 1 ? "is" : "are"} added.</p>` : ""}
       <div class="fwgo2"><button type="button" class="btn grey fwcancel" data-act="askcancel">Cancel</button><button type="button" class="btn fwsetgo" data-act="buildstart">Start ${total} ${noun}${total === 1 ? "" : "s"}</button></div></div></div></div>`;
 }
+
+// typing a number updates the Start button right away
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "askn") return; const n = Math.max(0, Math.min(MAXSET, Math.floor(Number(e.target.value) || 0))); S.build.count = String(n || 10);
+  const t = Math.min(n || 10, ALL.length), noun = S.build.mode === "flash" ? "card" : "question", b = document.querySelector(".asksheet .fwsetgo"); if (b) b.textContent = `Start ${t} ${noun}${t === 1 ? "" : "s"}`;
+  document.querySelectorAll('.asksheet .fwcnt').forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === S.build.count)));
+});
 
 function sectionRows() {
   const by = {};

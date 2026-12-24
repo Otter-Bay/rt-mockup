@@ -229,3 +229,6 @@ textarea { font-size: 15px; padding: 10px 12px; border: 1.5px solid #AAB4BF; bor
 .themed .grab { background: var(--rule); }
 html.obthemed body { background: color-mix(in srgb, var(--t-bay) 22%, #fff); }
 .meta > div { min-width: 0; } .meta .sec { white-space: nowrap; margin-left: 6px; } .meta .prog { flex: 1 1 40px; min-width: 14px; } .meta .whybtn { flex: none; margin-left: 6px; } .meta > div:first-child { flex: none; white-space: nowrap; }
+
+.askn { min-height: 48px; width: 100%; min-width: 0; padding: 8px 12px; border: 2px solid #C9D0D6; border-radius: 10px; font: 700 17px/1.2 var(--font); color: #17323f; background: #fff; }
+.askn:focus-visible { outline: 3px solid #8CC4FF; outline-offset: 2px; }

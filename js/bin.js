@@ -721,7 +721,7 @@
     }
     if (done.length) h += `<p class="asklabel">Mastered</p><p class="ghelp">${done.map(([k]) => `<span class="gmast">${W.OB_WORLDS.badge(k)}${esc(W.SCALES[k].title)}</span>`).join("")}</p>`;
     const live = cards.map(([k]) => k);
-    h += `<details class="binimport"><summary>Have a list from a vetting page?</summary>
+    if (!W.OB_NEW) h += `<details class="binimport"><summary>Have a list from a vetting page?</summary>
       <p class="ghelp">Paste the code (it starts with OBARC1:) or a list of topic keys, then tap Import. Topics already in your Study List stay as they are.</p>
       ${IMPORTED ? `<p class="ghelp" role="status">Added ${IMPORTED} topic${IMPORTED === 1 ? "" : "s"} from a link.</p>` : ""}
       <textarea id="binimport" rows="2" placeholder="OBARC1:${EXAM}:…" aria-label="Study list to import"></textarea>

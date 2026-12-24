@@ -1,5 +1,13 @@
 /* Learner progress: review list and per-question stats, saved in this browser.
    In the real app these map to users/{uid}/reviewList and users/{uid}/questionProgress in Firestore. */
+// The ?opening links show the app to a brand-new student (Ken, Dec 23): nothing answered, no scores, no pretend stats.
+// Everything is kept in memory only, so each visit starts fresh and answers already saved in this browser are never touched.
+window.OB_NEW = typeof location !== "undefined" && new URLSearchParams(location.search).has("opening");
+if (window.OB_NEW) ["localStorage", "sessionStorage"].forEach((name) => {
+  const m = new Map(), s = { getItem: (k) => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: (k) => { m.delete(String(k)); }, clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } };
+  try { Object.defineProperty(window, name, { value: s, configurable: true }); } catch (e) {}
+});
+if (window.OB_NEW && window.EXAM_LINKS) for (const k in window.EXAM_LINKS) if (window.EXAM_LINKS[k]) window.EXAM_LINKS[k] += "?opening";   // the other apps open as new, too
 function seenIntro() { try { return localStorage.getItem("rtIntroSeen") === "1"; } catch (e) { return false; } }
 function markIntro() { try { localStorage.setItem("rtIntroSeen", "1"); } catch (e) {} }
 // Each exam (RRT, SDS, RPSGT) keeps its own review list and stats on the same site.

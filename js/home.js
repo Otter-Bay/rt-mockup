@@ -37,6 +37,7 @@
   const rec = window.recordAnswer;
   window.recordAnswer = function (q, c) { rec(q, c); const k = DAY(new Date()); LOG[k] = (LOG[k] || 0) + 1; save("dayLog", LOG); };
 
+  const LOGGED = () => Object.values(LOG).some((n) => n > 0);
   const greet = () => { const h = new Date().getHours(); return h < 5 ? "Up late?" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 
 
@@ -93,7 +94,7 @@
         </section>
         <section class="obsec">
           <div class="meter"><div><b>${answered}</b> of ${QS.length} questions tried</div><div class="track" aria-hidden="true"><i style="width:${pct}%"></i></div>
-            <div class="mrow"><span>${att ? Math.round(cor / att * 100) : 0}% correct</span><span>${rl} on your review list</span></div></div>
+            <div class="mrow"><span>${att ? `${Math.round(cor / att * 100)}% correct` : "Your score shows up here"}</span><span>${rl} on your review list</span></div></div>
         </section>
         <section class="obsec">
           <h2>Ways to practice</h2>
@@ -110,7 +111,7 @@
         <section class="obsec">
           <h2>This week's tide</h2>
           ${weekBars()}
-          <p class="fine">Questions answered each day.</p>
+          <p class="fine">${LOGGED() ? "Questions answered each day." : "Your tide rises each day you answer questions."}</p>
         </section>
       </div>
       ${nav("home")}

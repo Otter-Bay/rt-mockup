@@ -40,7 +40,7 @@
     let body;
     if (!answered) {
       const big = rows.map((r) => ({ r, w: weightOf(r.sec, r.total, QS.length) })).sort((a, b) => b.w - a.w)[0];
-      body = `<p class="fhint">Answer a few questions and I'll suggest where to focus.${big ? ` A good place to start: <b>${esc(big.r.name || big.r.sec)}</b>, the biggest part of the exam (about ${big.w}%).` : ""}</p>
+      body = `<p class="fhint">Answer a few questions and I'll suggest where to focus.${big ? ` A good place to start: <b>${esc(big.r.name || big.r.sec)}</b>, the biggest task on the exam (about ${big.w}% of ${OF}).` : ""}</p>
         ${big ? `<div class="frow"><button type="button" class="fgo" data-act="focusgo" data-sec="${esc(big.r.sec)}" data-src="all">Practice this</button></div>` : ""}`;
     } else if (!list.length) {
       body = `<p class="fhint">You're doing well everywhere you've practiced (80% or better). Keep mixing in new questions, or try Exam mode.</p>`;

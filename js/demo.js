@@ -9,6 +9,7 @@
    Load right after progress.js and js/demo/<app>.js. app.js calls window.AFTER_LOAD hooks once questions load. */
 (function () {
   const D = window.DEMO_DATA; if (!D) return;
+  if (window.OB_NEW) { window.DEMO_ON = false; return; }   // brand-new student: no pretend stats, and no switch for them
   const KEY = NS + "demoStats";
   const DEMO_DEFAULT = true;   // on while the team reviews; switch to false afterwards (see PLAN above)
   let on = DEMO_DEFAULT;

@@ -40,11 +40,14 @@ with sync_playwright() as p:
                 t = spot(sel)
                 if t: out[app].setdefault("at", {})[f"{name}.{k}"] = t
                 elif not (k == "head" and app in ("rrt", "cna")): print("NO PLACE", app, name, k)
-        page("S.page='home';render()"); page("[...document.querySelectorAll('button')].find(b=>/^Keep going/.test(b.textContent.trim())).scrollIntoView({block:'center'})")
-        place("home", {"keep": "~^Keep going", "questions": ".bnav [data-v=quiz]", "progress": ".bnav [data-v=stats]", "ask": ".obtop .askbtn", "settings": ".obgear"})
+        g.goto(f"http://127.0.0.1:8175/{path}?opening", wait_until="domcontentloaded"); g.wait_for_timeout(1500)   # Home as a brand-new student sees it
+        X("(document.getElementById('opening')||{remove(){}}).remove();S.intro=false"); g.add_style_tag(content=".coachtoast,.scrollhint,[class*=scrollhint],#scrollhint{display:none!important}")
+        page("S.page='home';render()"); page("[...document.querySelectorAll('button')].find(b=>/^Start practicing/.test(b.textContent.trim())).scrollIntoView({block:'center'})")
+        place("home", {"keep": "~^Start practicing", "questions": ".bnav [data-v=quiz]", "progress": ".bnav [data-v=stats]", "ask": ".obtop .askbtn", "settings": ".obgear"})
         page("[...document.querySelectorAll('h2')].find(b=>/^Ways to/.test(b.textContent)).scrollIntoView({block:'start'})")
         place("ways", {"guides": ".binway", "exam": ".way[data-v=exam]", "head": ".h3way", "build": ".way[data-v=build]"})
-        page("S.mode='study';S.set=QS.slice(0,20).map((q,i)=>i);S.page='quiz';S.results=false;S.qi=0;newRun();render()")
+        g.goto(f"http://127.0.0.1:8175/{path}", wait_until="domcontentloaded"); g.wait_for_timeout(1500); g.add_style_tag(content=".coachtoast,.scrollhint,[class*=scrollhint],#scrollhint{display:none!important}")
+        page("S.intro=false;S.mode='study';S.set=QS.slice(0,20).map((q,i)=>i);S.page='quiz';S.results=false;S.qi=0;newRun();render()")
         place("question", {"flash": "~^Flashcard$", "ask": ".appbar .askbtn", "chart": ".appbar [data-act=stats]"})
         page("S.page='bin';PAGE_ACTIONS.binseed({dataset:{}});PAGE_ACTIONS.binhome({dataset:{}});render()")
         place("list", {"all": ".sglink.big", "guide": ".sglink:not(.big)", "jingle": "~^Jingle$", "game": "~^Game$", "flash": "~^Flashcard$"})
