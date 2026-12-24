@@ -205,7 +205,7 @@
     "O2 by nasal cannula at 4 L/min",
     "Bilevel PAP by full-face mask",
     "Endotracheal intubation with cervical spine precautions",
-    "Insertion of a nasopharyngeal airway"
+    "Insertion of a nasopharyngeal airway and O2 by NRB mask"
    ],
    "correctAnswer": "C",
    "rationale": "The GCS is 8 (E2, V2, M4), so the patient cannot reliably protect the airway. Bradycardia, hypertension, and slow breathing suggest rising intracranial pressure. Intubation with in-line stabilization is indicated. NIV is unsafe with a depressed level of consciousness, and a nasal airway is avoided with possible basilar skull fracture.",
@@ -873,7 +873,7 @@
    ],
    "stemAfterTable": "Which of the following should the respiratory therapist recommend?",
    "options": [
-    "Continue current therapy and repeat the ABG in 2 hours.",
+    "Continue the current therapy without changes and repeat the ABG in 2 to 4 hours.",
     "Discharge home with an oral corticosteroid burst.",
     "Administer sodium bicarbonate IV.",
     "Escalate care with ICU consultation and preparation for ventilatory support."
@@ -1093,7 +1093,7 @@
    "stemTable": [],
    "stemAfterTable": "",
    "options": [
-    "Administer a bronchodilator",
+    "Administer a bronchodilator and repeat the waveform",
     "Check for ETT displacement or circuit disconnection",
     "Increase the mandatory rate",
     "Recalibrate the capnometer"
@@ -1271,7 +1271,7 @@
     "remove the tube and ventilate with a bag-mask before another attempt.",
     "withdraw the tube 2 cm.",
     "add air to the cuff.",
-    "advance the tube 2 cm."
+    "advance the tube 2 cm and listen again for breath sounds on both sides."
    ],
    "correctAnswer": "A",
    "rationale": "Absent exhaled CO2 with epigastric sounds means the tube is in the esophagus. It must be removed at once and oxygenation restored by bag-mask before a new attempt.",

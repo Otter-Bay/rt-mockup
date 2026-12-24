@@ -125,7 +125,7 @@
     "move the furniture to make more space.",
     "knock, say who they are, and explain why they are there.",
     "speak loudly so the resident hears.",
-    "touch the resident's shoulder without speaking."
+    "touch the resident's shoulder before speaking to get attention."
    ],
    "correctAnswer": "B",
    "rationale": "Announcing yourself prevents startling the resident. Furniture and belongings are kept in the same places so the resident can find them. Vision loss does not affect hearing, so a normal voice is used.",
@@ -227,7 +227,7 @@
    "options": [
     "needs to be fed by the aide.",
     "may have unlimited fluids.",
-    "may have only clear liquids.",
+    "may have clear liquids.",
     "may have nothing by mouth."
    ],
    "correctAnswer": "D",
@@ -296,7 +296,7 @@
     "shout close to the resident's ear so he can hear.",
     "speak from behind the resident while giving care.",
     "face the resident and speak clearly in a normal or lower tone.",
-    "speak quickly so the conversation does not tire him."
+    "speak quickly so that the conversation does not tire him or bore him."
    ],
    "correctAnswer": "C",
    "rationale": "Facing the resident lets him see facial expressions and lip movements. Speaking clearly in a lower pitch is easier to hear than shouting, which distorts sound. The aide also reduces background noise and checks that hearing aids are in and working.",
@@ -327,9 +327,9 @@
    "stemAfterTable": "",
    "options": [
     "treat all blood and body fluids as if they could be infectious.",
-    "use precautions only for residents with a known infection.",
+    "use extra protection just for residents who have a known infection.",
     "wear a gown and mask for every resident.",
-    "wash hands only after removing gloves."
+    "wash hands after removing gloves, not before care."
    ],
    "correctAnswer": "A",
    "rationale": "Standard precautions apply to every resident, every time, because many infections are not yet known. They include hand hygiene and using gloves and other protective equipment whenever contact with blood, body fluids, broken skin, or mucous membranes is expected.",

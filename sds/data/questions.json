@@ -140,7 +140,7 @@
    "options": [
     "increase the ECG sensitivity to confirm it.",
     "check the patient and notify the physician per protocol.",
-    "document the rhythm and continue the study.",
+    "document the rhythm and continue the study until morning.",
     "deliver a precordial thump."
    ],
    "correctAnswer": "B",
@@ -498,7 +498,7 @@
     "Refit the interface and address the discomfort, then recheck adherence",
     "Switch to bilevel PAP",
     "Increase the pressure",
-    "Document success and schedule a 1-year visit"
+    "Document that therapy is successful and schedule the next visit in a year"
    ],
    "correctAnswer": "A",
    "rationale": "Adherence started well but fell to many nights with no use or less than 4 hours, and the patient reports mask pain. Efficacy (residual AHI) and leak are fine, so the problem is comfort. Refitting and addressing the discomfort is the first step. The pressure is effective, and the current use does not meet the 4-hours-on-70%-of-nights target.",
@@ -702,7 +702,7 @@
     "call the patient's family to ask whether this is normal.",
     "give aspirin.",
     "activate emergency medical services and note the time symptoms were first seen.",
-    "help the patient back to bed and continue the study."
+    "help the patient back to bed, continue the study, and tell the physician in the morning."
    ],
    "correctAnswer": "C",
    "rationale": "Sudden facial droop and slurred speech are warning signs of stroke. Rapid treatment depends on the time of onset, so emergency services should be activated immediately and the time of first observation documented. Continuing the study or giving medication without an order is inappropriate.",
@@ -753,7 +753,7 @@
    "options": [
     "Ineffective therapy with high residual AHI",
     "Effective therapy that does not yet meet the 70% adherence target",
-    "Full adherence and efficacy",
+    "Full adherence and efficacy that need no follow-up for another year",
     "Excessive leak requiring a new mask"
    ],
    "correctAnswer": "B",

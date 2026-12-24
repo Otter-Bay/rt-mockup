@@ -58,7 +58,7 @@
     "Fewer periodic limb movements than usual",
     "Suppressed REM sleep and possible REM without atonia",
     "More slow-wave sleep and fewer arousals",
-    "Sleep-onset REM periods on every nap"
+    "Sleep-onset REM periods soon after every single awakening"
    ],
    "correctAnswer": "B",
    "rationale": "SSRIs suppress REM sleep, lengthen REM latency, and can cause REM sleep without atonia and increased periodic limb movements. They do not increase slow-wave sleep or cause SOREMPs; abrupt withdrawal of REM-suppressing drugs, not their use, can cause REM rebound.",
@@ -92,7 +92,7 @@
     "stay awake in a dark room for 8 hours.",
     "sleep through the morning and leave at noon.",
     "take 5 scheduled naps about 2 hours apart and stay awake between them.",
-    "nap whenever they feel tired during the day."
+    "nap whenever they feel tired during the day, for as long as they would like."
    ],
    "correctAnswer": "C",
    "rationale": "The MSLT is five nap opportunities at 2-hour intervals, starting 1.5 to 3 hours after the overnight study ends. Between naps, the patient must stay out of bed and awake, avoid caffeine and bright sunlight, and not smoke for 30 minutes before each nap.",
@@ -160,7 +160,7 @@
     "Check the impedance of the O2 and M1 electrodes and re-prep as needed",
     "Turn on the 60 Hz notch filter for all channels",
     "Lower the high-frequency filter on O2-M1 to 15 Hz",
-    "Ignore it, because it only affects one channel"
+    "Ignore it, because the artifact affects one channel out of the whole montage"
    ],
    "correctAnswer": "A",
    "rationale": "A thick, uniform band on one channel is 60 Hz line interference, usually caused by a high-impedance or loose electrode. The fix is to correct the electrode. A notch filter is a last resort, and lowering the high-frequency filter distorts EEG.",
@@ -344,7 +344,7 @@
    "stemAfterTable": "",
    "options": [
     "A 9-year-old with enlarged tonsils",
-    "A 70-year-old with heart failure and an ejection fraction of 25%",
+    "A 70-year-old with heart failure, an ejection fraction of 25%, and Cheyne-Stokes breathing on exam",
     "A 48-year-old with loud snoring, witnessed apneas, and sleepiness, without other major illness",
     "A 55-year-old on long-term methadone"
    ],
@@ -541,7 +541,7 @@
    "stemTable": [],
    "stemAfterTable": "",
    "options": [
-    "No event, because it lasts only 10 seconds",
+    "No event, because it lasts 10 seconds",
     "Obstructive apnea",
     "Central apnea",
     "Hypopnea"
@@ -786,7 +786,7 @@
    "options": [
     "About 11 cm H2O, near the 90th percentile pressure",
     "5 cm H2O, the minimum setting",
-    "8 cm H2O, halfway through the range",
+    "8 cm H2O, about halfway through the range that was set",
     "15 cm H2O, the maximum setting"
    ],
    "correctAnswer": "A",
@@ -825,7 +825,7 @@
    "stemAfterTable": "",
    "options": [
     "Increase CPAP to 15 cm H2O",
-    "Wake the patient to end REM sleep",
+    "Wake the patient to end REM sleep, and then resume",
     "Add supplemental O2 at 1 L/min per protocol",
     "Switch to APAP"
    ],
