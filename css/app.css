@@ -240,3 +240,18 @@ html.obthemed body { background: color-mix(in srgb, var(--t-bay) 22%, #fff); }
 #phone .rb, #phone .final { min-height: 44px; flex-shrink: 0; } #phone .homebtn { min-width: 44px; } #phone .appbar .iconbtn { flex: none; }
 #phone .link { display: inline-flex; align-items: center; }
 .finishbtn { align-self: flex-start; }
+
+/* exam clock and pause (Ken, Dec 24) */
+.exclock { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 3px 11px; border: 0; border-radius: 12px; font-family: inherit; text-align: left; line-height: 1.25; cursor: pointer; }
+.exclock svg { flex: none; } .examrow { display: flex; gap: 10px; flex-wrap: wrap; } .examrow .btn { display: inline-flex; align-items: center; gap: 8px; }
+.paused { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: auto; }
+.pausedin { max-width: 380px; width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; font-size: 16px; line-height: 1.45; }
+.pausedin h2, .pausedin p { margin: 0; } .pausedin h2 { font-size: 26px; } .pausedin .btn { width: 100%; } .pausedin .btn:first-of-type { margin-top: 8px; }
+.pausedic { align-self: center; width: 64px; height: 64px; border-radius: 50%; background: #12202E; color: #fff; display: grid; place-items: center; } .pausedic svg { width: 28px; height: 28px; }
+.pnote { color: var(--muted); font-size: 14px; }
+
+/* phone: the exam bar holds only what an exam needs, so the clock always fits */
+@media (max-width: 500px) { #phone .appbar.inexam { gap: 6px; padding: 0 6px 0 8px; } #phone .appbar.inexam .homebtn { font-size: 0; gap: 0; justify-content: center; padding: 8px 4px; } #phone .appbar.inexam .iconbtn[data-act="stats"] { display: none; } }
+html[data-view="phone"] #phone .appbar.inexam { gap: 6px; padding: 0 6px 0 8px; }
+html[data-view="phone"] #phone .appbar.inexam .homebtn { font-size: 0; gap: 0; justify-content: center; padding: 8px 4px; }
+html[data-view="phone"] #phone .appbar.inexam .iconbtn[data-act="stats"] { display: none; }

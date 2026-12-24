@@ -75,15 +75,17 @@ function render() {
   if (vn && window.VET_MODE && VDRAFT[vn.dataset.q]) VDRAFT[vn.dataset.q].notes = vn.value;
   const draft = document.getElementById("fbWhy");
   const draftVal = draft ? draft.value : "";
+  examClock();
   let h = "";
-  const exam = S.mode === "exam";
+  const exam = S.mode === "exam", paused = exam && S.paused && S.page === "quiz" && !S.results;
   // Practice wears each app's own colors; Exam mode stays plain like the real test (Ken, Dec 23)
   const T = window.OB_APPCOLORS, themed = !!T && !(exam && S.page === "quiz");
   phone.classList.toggle("themed", themed); document.documentElement.classList.toggle("obthemed", themed);
   if (T) [["bay", T.bay], ["buoy", T.accent], ["glass", T.glass], ["accentInk", T.accentInk]].forEach(([k, v]) => document.documentElement.style.setProperty("--t-" + k, v));
   const PAGE = window.PAGES && window.PAGES[S.page];
-  if (!PAGE) h += `<div class="appbar">${window.PAGES && window.PAGES.home ? `<button type="button" class="homebtn" data-act="go" data-v="home" aria-label="Home">${window.APP_LABEL || "RRT"}</button>` : `<b>${window.APP_LABEL || "RRT"}</b>`}<span class="mode ${exam ? "exam" : S.mode === "flash" ? "flash" : ""}">${exam ? "Exam <span id=\"timer\">" + fmt((S.results ? S.finishedMs : Date.now() - S.started)) + "</span>" : S.mode === "flash" ? "Flashcards" : "Study"}</span>
-    ${window.OB_QPICK && S.page === "quiz" && S.mode !== "flash" && !S.results && !S.reviewing && S.set.length > 1 ? OB_QPICK.button() : `<span class="count">${S.page === "stats" ? "Stats" : S.results && !S.reviewing ? "Results" : (S.mode === "flash" ? "Card " : "Question ") + (S.qi + 1) + " of " + S.set.length}</span>`}
+  if (!PAGE) h += `<div class="appbar${exam && S.page === "quiz" && !S.results && !window.VET_MODE ? " inexam" : ""}">${window.PAGES && window.PAGES.home ? `<button type="button" class="homebtn" data-act="go" data-v="home" aria-label="Home">${window.APP_LABEL || "RRT"}</button>` : `<b>${window.APP_LABEL || "RRT"}</b>`}${exam && S.page === "quiz" && !S.results && !window.VET_MODE ? `<button type="button" class="mode exam exclock" data-act="${paused ? "expauseoff" : "expause"}" aria-label="${paused ? "Resume" : "Pause"} exam">${paused ? ICON_PLAY : ICON_PAUSE}<span>Exam <span id="timer">${fmt(examMs())}</span></span></button>`
+      : `<span class="mode ${exam ? "exam" : S.mode === "flash" ? "flash" : ""}">${exam ? "Exam <span id=\"timer\">" + fmt((S.results ? S.finishedMs : examMs())) + "</span>" : S.mode === "flash" ? "Flashcards" : "Study"}</span>`}
+    ${window.OB_QPICK && S.page === "quiz" && S.mode !== "flash" && !paused && !S.results && !S.reviewing && S.set.length > 1 ? OB_QPICK.button() : `<span class="count">${S.page === "stats" ? "Stats" : S.results && !S.reviewing ? "Results" : (S.mode === "flash" ? "Card " : "Question ") + (S.qi + 1) + " of " + S.set.length}</span>`}
     <button type="button" class="iconbtn" data-act="stats" aria-label="Stats and review list">${ICON.chart}</button>
     <button type="button" class="iconbtn" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>`;
 
@@ -93,6 +95,12 @@ function render() {
     h += PAGE();
   } else if (S.page === "stats") {
     h += statsPage();
+  } else if (paused) {   // the question is hidden while the clock is stopped
+    const done = S.run.filter((r) => r.done).length;
+    h += `<div class="sheet"><div class="paused"><div class="pausedin" role="status"><span class="pausedic">${ICON_PAUSE}</span><h2>Exam paused</h2>
+      <p>The clock is stopped at <b>${fmt(examMs())}</b>. You've answered ${done} of ${S.set.length}.</p>
+      <p class="pnote">${window.EXAM === "CNA" ? "The real test is timed, so try some practice exams without pausing." : "On the real test, you don't get extra time for breaks."}</p>
+      <button type="button" class="btn" data-act="expauseoff">Resume exam</button><button type="button" class="btn grey" data-act="go" data-v="home">Go to Home</button></div></div></div>`;
   } else if (S.mode === "flash" && window.FLASH) {
     h += FLASH.card();
   } else if (S.results && !S.reviewing) {
@@ -126,7 +134,7 @@ function render() {
     }).join("")}</ol>`;
     if (rev) h += `<div class="result" id="result" tabindex="-1"><h3 class="${correct ? "ok" : "no"}">${correct ? ICON.check + "Correct" : (c.blank ? "Left blank" : "Not quite") + ". The answer is " + q.ans + "."}</h3><p>${esc(q.why)}</p></div>${scaleButtons(q, c)}${window.VET_MODE ? vetBox(q, c) : reviewBox(q, c)}`;
     else if (c.done && exam) h += `<p style="margin:0;font-size:14px;color:var(--muted)">Answer saved.</p>`;
-    if (exam && !S.reviewing && !window.VET_MODE) h += `<button type="button" class="btn grey finishbtn" data-act="finishask">Finish exam</button>`;
+    if (exam && !S.reviewing && !window.VET_MODE) h += `<div class="examrow"><button type="button" class="btn grey" data-act="expause">${ICON_PAUSE}<span>Pause</span></button><button type="button" class="btn grey finishbtn" data-act="finishask">Finish exam</button></div>`;
     h += `</div><nav class="ribbon" aria-label="Answer choices">${calcButton()}${window.VET_MODE ? "" : `<button type="button" class="ns ${c.unsure ? "on" : ""}" data-act="unsure" ${c.done ? "disabled" : ""} aria-pressed="${c.unsure}" aria-label="Not sure. Adds this question to your review list">${ICON.unsure}<span>Not<br>sure</span></button>`}<div class="spacer"></div>${L4.map((l) => {
         let cls;
         if (!rev) cls = c.out[l] ? "out" : (c.sel === l ? "sel" : "");
@@ -273,9 +281,27 @@ function scrollToResult() {
   });
 }
 
+/* The exam clock (Ken, Dec 24): it runs only while an exam question is on screen. Going to Home, switching apps, taking a call or
+   closing the app stops it, and there's a Pause button. Time spent paused is kept in S.away. */
+const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
+const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
+const examMs = () => (S.pausedAt || Date.now()) - S.started - (S.away || 0);
+function examClock() {
+  if (S.mode !== "exam" || S.results) { S.paused = false; return; }
+  if (S.page !== "quiz") S.paused = false;            // Keep going on Home starts it again
+  const stop = S.paused || S.page !== "quiz";
+  if (stop && !S.pausedAt) S.pausedAt = Date.now();
+  else if (!stop && S.pausedAt) { S.away = (S.away || 0) + Date.now() - S.pausedAt; S.pausedAt = 0; }
+}
+function pauseExam() {
+  if (window.VET_MODE || S.mode !== "exam" || S.results || S.page !== "quiz" || S.paused) return false;
+  S.paused = true; S.askFinish = false; S.scale = null; if (window.OB_QPICK) OB_QPICK.state.open = false; if (typeof CALC !== "undefined") CALC.open = false;
+  examClock(); return true;
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && pauseExam()) render(); });
 function setMode(m) { S.askMode = null; S.mode = m; S.build.mode = m; newRun(); }
 function newRun() { S.begun = true; S.mini = false; S.askFinish = false;   // the learner has chosen a set (see the chooser in demos.js)
-  if (window.FLASH) FLASH.reset(); S.qi = 0; S.run = freshRun(S.set); S.results = false; S.reviewing = false; S.started = Date.now(); S.finishedMs = 0; S.fb = null; S.reason = null; }
+  if (window.FLASH) FLASH.reset(); S.qi = 0; S.run = freshRun(S.set); S.results = false; S.reviewing = false; S.started = Date.now(); S.away = 0; S.pausedAt = 0; S.paused = false; S.finishedMs = 0; S.fb = null; S.reason = null; }
 
 document.addEventListener("change", (e) => {
   if (e.target.dataset && e.target.dataset.act === "reqout") { S.requireOut = e.target.checked; render(); }
@@ -307,17 +333,19 @@ document.addEventListener("click", (e) => {
       // next unanswered question (students can jump around with the question picker); results once every one is answered
       const left = S.run.map((r, i) => i).filter((i) => !S.run[i].done), nxt = left.find((i) => i > S.qi) ?? left[0];
       if (nxt != null) { S.qi = nxt; const ct = document.getElementById("content"); if (ct) ct.scrollTop = 0; }
-      else { S.results = true; S.finishedMs = Date.now() - S.started; }
+      else { S.results = true; S.finishedMs = examMs(); }
     }
   }
   else if (a === "next") { S.scale = null; if (S.qi === S.set.length - 1) newRun(); else S.qi += 1; const ct = document.getElementById("content"); if (ct) ct.scrollTop = 0; S.fb = null; S.reason = null; }
   else if (a === "review") { S.resScroll = (document.querySelector(".results") || {}).scrollTop || 0; S.qi = Number(b.dataset.i); S.reviewing = true; S.toTop = true; }   // open at the question, remember the list spot
   else if (a === "backresults") { S.reviewing = false; S.fb = null; S.resRestore = S.qi; }
+  else if (a === "expause") pauseExam();
+  else if (a === "expauseoff") { S.paused = false; S.toTop = false; }
   else if (a === "finishask") { S.askFinish = true; }
   else if (a === "finishno") { S.askFinish = false; }
   else if (a === "finishyes") {   // a picked answer counts even if Submit wasn't tapped; a blank is wrong in this exam only, never in your question stats
     S.run.forEach((r, i) => { if (r.done) return; r.done = true; if (r.sel) recordAnswer(QS[S.set[i]], r); else r.blank = true; });
-    S.askFinish = false; S.results = true; S.finishedMs = Date.now() - S.started;
+    S.askFinish = false; S.results = true; S.finishedMs = examMs();
   }
   else if (a === "restart") newRun();
   else if (a === "fb") { S.fb = "open"; S.reason = null; }
@@ -359,7 +387,7 @@ document.addEventListener("keydown", (e) => {
   render();
 });
 
-setInterval(() => { if (S.mode === "exam" && !S.results) { const t = document.getElementById("timer"); if (t) t.textContent = fmt(Date.now() - S.started); } }, 1000);
+setInterval(() => { if (S.mode === "exam" && !S.results) { const t = document.getElementById("timer"); if (t) t.textContent = fmt(examMs()); } }, 1000);
 
 const holder = document.getElementById("holder");
 function fit() {

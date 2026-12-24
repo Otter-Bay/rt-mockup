@@ -1,6 +1,6 @@
 /* Keep your place, and make Back work (Ken, Dec 24, 2026: "make it so" to the gaps found by the app checks).
    1. PLACE: the set you're in (questions, answers, ruled-out choices, exam clock) is saved on this device as you go. Reload, or
-      close the app and come back, and "Keep going" on Home returns to the same question. The exam clock stops while the app is
+      close the app and come back, and "Keep going" on Home returns to the same question. The exam clock (js/app.js) stops while the app is
       closed. In the real app this maps to users/{uid}/currentSet in Firestore.
    2. BACK: the browser or phone Back button closes the open window, or goes back one screen. On the first screen it leaves the app.
    Load last, after every file that wraps render(). Not used on the vetting pages. */
@@ -19,7 +19,7 @@
     if (!ready || !S.begun || S.mini || !S.set.length) return;   // a one-topic flashcard peek from the Study List never replaces your set
     if (finished()) return drop();
     const run = {}; S.run.forEach((r, i) => { if (touched(r)) { run[i] = {}; FIELDS.forEach((f) => { if (r[f] != null) run[i][f] = r[f]; }); } });
-    try { localStorage.setItem(KEY, JSON.stringify({ demo: DEMO, mode: S.mode, qi: S.qi, ms: Date.now() - S.started, set: S.set.map((ix) => [QS[ix].id, QS[ix].ans]), run })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ demo: DEMO, mode: S.mode, qi: S.qi, ms: S.mode === "exam" ? examMs() : 0, set: S.set.map((ix) => [QS[ix].id, QS[ix].ans]), run })); } catch (e) {}
   }
   function restorePlace() {
     const p = read(); if (!p || !Array.isArray(p.set) || p.demo !== DEMO || !["study", "exam", "flash"].includes(p.mode)) return false;
@@ -105,7 +105,7 @@
     let old = null; if (mine) { try { old = JSON.parse(sessionStorage.getItem(SKEY)); } catch (e) {} }
     const was = old && old[s.obBack], got = restorePlace(); ready = true;
     // a reload returns to the screen you were on
-    if (was && S.page === "home") { const v = was.v; if ((v === "quiz" && got) || v === "stats" || v === "products") S.page = v; }
+    if (was && S.page === "home") { const v = was.v; if ((v === "quiz" && got) || v === "stats" || v === "products") S.page = v; if (v === "quiz" && S.mode === "exam") S.paused = true; }
     setTimeout(() => { trail = old && old.length > s.obBack ? old.slice(0, s.obBack + 1) : [here()]; idx = trail.length - 1;
       if (!(old && old.length > s.obBack)) history.replaceState(st(0), ""); trail[idx] = here(); live = true; keepTrail(); }, 250);
   };
