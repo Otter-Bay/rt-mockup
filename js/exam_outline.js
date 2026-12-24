@@ -1,14 +1,14 @@
 /* How each real exam is built: the ONE place for exam percentages (charts, Suggested focus and the feature tour all read this).
    Checked against the testing boards' own outlines on Dec 23, 2026. Recheck every 3 months.
    n = scored questions. CNA uses the board's printed percentages. Task names are in our own words.
-   RRT:   NBRC RT Detailed Content Outline, January 2027 (Breadth counts only; NBRC doesn't publish how the 60 Depth items are spread)
+   RRT:   NBRC RT Detailed Content Outline, January 2027 (Breadth counts only; the 60 Depth items are set by type of patient, not by domain)
    SDS:   NBRC SDS Detailed Content Outline, September 2023
    RPSGT: BRPT exam blueprint (150 scored; the middle of each range)
    CNA:   NNAAP written exam outline, April 2024 (Credentia; printed in the Southern California handbook, August 2024) */
 (() => {
   const X = {
     RRT: { board: "NBRC", exam: "Respiratory Therapy exam", items: 185, scored: 160, time: "4 hours", of: "the Breadth questions", ofs: "Breadth",
-      src: "NBRC outline, starting January 2027.", note: "Shares are for the 100 Breadth questions. Another 60 Depth questions follow patient cases, and NBRC doesn’t say how those are spread.",
+      src: "NBRC outline, starting January 2027.", note: "Shares are for the 100 Breadth questions. The 60 Depth questions are planned by type of patient instead.",
       doms: [["I", "Patient data", "Read the chart, assess the patient, and make sense of test results."], ["II", "Devices and safety", "Set up and fix equipment, and keep patients safe from infection."], ["III", "Treating the patient", "Give care, watch the response, and change the plan."]],
       tasks: { "I-A": ["Patient record", 3], "I-B": ["Clinical assessment", 6], "I-C": ["Doing tests and procedures", 5], "I-D": ["Reading the results", 7], "I-E": ["Recommending tests", 4], "II-A": ["Troubleshooting devices", 19], "II-B": ["Infection control, safety, quality", 6], "III-A": ["Airway care", 6], "III-B": ["Airway clearance, lung expansion", 4], "III-C": ["Oxygenation and ventilation", 10], "III-D": ["Medications and gases", 3], "III-E": ["Changing the care plan", 10], "III-F": ["Evidence-based practice", 3], "III-G": ["High-risk situations", 5], "III-H": ["Assisting with procedures", 4], "III-I": ["Team, patients and families", 5] },
       eg: ["Treating the patient", "Oxygenation and ventilation", "Mechanical ventilation"], big: "II-A" },
