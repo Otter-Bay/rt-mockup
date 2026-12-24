@@ -73,6 +73,9 @@ with sync_playwright() as p:
         X("q=>{const t=document.querySelector('.ob textarea,.ob input[type=text],textarea');t.value=q;t.dispatchEvent(new Event('input',{bubbles:true}))}", ask); shot("ask", "~Find the answer"); click("~Find the answer"); g.wait_for_timeout(900); shot("ask")
         # progress
         page("S.page='stats';render()"); shot("progress", "~See your charts"); click("~See your charts"); g.wait_for_timeout(700); shot("progress")
+        X("[...document.querySelectorAll('.fwseg button')].find(b=>/^Task/.test(b.textContent.trim())).click()"); g.wait_for_timeout(400)
+        for _ in range(4): X("(()=>{const b=[...document.querySelectorAll('#fwbox button,.scrim button,.viewer button')].find(b=>/×$/.test(b.textContent.trim())&&b.textContent.trim().length>1);b&&b.click()})()"); g.wait_for_timeout(200)
+        X("document.querySelector('.fwseg').scrollIntoView({block:'center'})"); X("(e=>{while(e=e.parentElement){if(e.scrollHeight>e.clientHeight+20&&/auto|scroll/.test(getComputedStyle(e).overflowY)){e.scrollTop+=230;break}}})(document.querySelector('.fwseg'))"); place("charts", {"tabs": ".fwseg"})
         g.close()
         if app in ("sds", "rpsgt"):   # the 3D head needs a graphics-capable browser
             h = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])

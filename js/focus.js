@@ -6,10 +6,10 @@
 (function () {
   if (typeof statsBody !== "function") return;
   const MIN_ATT = 3;                       // answers needed before a section's % counts
-  const W = window.EXAM_WEIGHTS || null;   // e.g. { "I-B": 39, ... }
+  const W = window.EXAM_WEIGHTS || null, OF = window.EXAM_OF || "the exam", OFS = window.EXAM_OFS || "exam";   // e.g. { "I-B": 39, ... }
 
   function weightOf(sec, total, all) {     // percent of the exam; falls back to the section's share of the bank
-    if (W && W[sec] != null) return W[sec];
+    if (W && W[sec] != null) return Math.round(W[sec]);
     return Math.round(total / all * 100);
   }
 
@@ -22,10 +22,10 @@
       const w = weightOf(r.sec, r.total, all), name = r.name || r.sec, p = r.att ? r.cor / r.att : null;
       if (r.att >= MIN_ATT && p < 0.8) {
         out.push({ sec: r.sec, score: (1 - p) * w + (rl[r.sec] || 0) * 2, src: "all",
-          text: `<b>${esc(name)}</b>: you're getting ${Math.round(p * 100)}% right, and it's about ${w}% of the exam${rl[r.sec] ? `. ${rl[r.sec]} question${rl[r.sec] === 1 ? " is" : "s are"} on your review list` : ""}.` });
+          text: `<b>${esc(name)}</b>: you're getting ${Math.round(p * 100)}% right, and it's about ${w}% of ${OF}${rl[r.sec] ? `. ${rl[r.sec]} question${rl[r.sec] === 1 ? " is" : "s are"} on your review list` : ""}.` });
       } else if (!r.tried && answered) {
         out.push({ sec: r.sec, score: w * 0.45, src: "new",
-          text: `<b>${esc(name)}</b>: you haven't tried any of these yet, and it's about ${w}% of the exam.` });
+          text: `<b>${esc(name)}</b>: you haven't tried any of these yet, and it's about ${w}% of ${OF}.` });
       } else if (rl[r.sec] >= 2) {
         out.push({ sec: r.sec, score: rl[r.sec] * 2, src: "review",
           text: `<b>${esc(name)}</b>: ${rl[r.sec]} questions from here are on your review list.` });
@@ -73,7 +73,7 @@
   });
 
   /* ---- "Why?" sheet: ring charts behind a suggestion ---- */
-  const DOMW = () => { const o = {}; if (W) for (const k in W) { const d = k.split("-")[0]; o[d] = (o[d] || 0) + W[k]; } return o; };
+  const DOMW = () => { const o = {}; if (W) for (const k in W) { const d = k.split("-")[0]; o[d] = (o[d] || 0) + W[k]; } for (const d in o) o[d] = Math.round(o[d]); return o; };
   function ring(pct, label, sub, opts) {
     opts = opts || {};
     const size = opts.big ? 96 : 64, empty = pct == null, v = empty ? 0 : Math.max(0, Math.min(100, Math.round(pct)));
@@ -114,15 +114,15 @@
     const sec = WHY.sec, by = WHY.by, rows = sectionRows(), r = rows.find((x) => x.sec === sec) || { sec, name: sec, total: 0, tried: 0, att: 0, cor: 0 };
     const w = weightOf(sec, r.total, QS.length), p = r.att ? r.cor / r.att * 100 : null;
     const q0 = QS.find((q) => q.sec === sec) || {}, dW = DOMW();
-    const reason = p == null ? `You haven't tried ${esc(r.name || sec)} yet, and it's about ${w}% of the exam, so it's worth a look.`
-      : `You're getting ${Math.round(p)}% right in ${esc(r.name || sec)} (${r.att} answer${r.att === 1 ? "" : "s"}), and it's about ${w}% of the exam. A low score in a big area costs the most points.`;
+    const reason = p == null ? `You haven't tried ${esc(r.name || sec)} yet, and it's about ${w}% of ${OF}, so it's worth a look.`
+      : `You're getting ${Math.round(p)}% right in ${esc(r.name || sec)} (${r.att} answer${r.att === 1 ? "" : "s"}), and it's about ${w}% of ${OF}. A low score in a big area costs the most points.`;
     const hlKey = by === "domain" ? q0.domain : by === "topic" ? q0.tgroup : sec;
     const grid = gridFor(by, (k) => k === hlKey);
     return `<div class="scrim fwscrim"><div class="dialog fwdlg" role="dialog" aria-modal="true" aria-labelledby="fwT">
       <div class="schead"><h2 id="fwT">Why ${esc(r.name || sec)}?</h2><button type="button" class="vb fwx" aria-label="Close">${ICON.x}</button></div>
       <div class="fwtop">${ring(p, "Your score here", r.att ? `${r.cor} of ${r.att} right` : "Not tried yet", { big: true, early: r.att > 0 && r.att < MIN_ATT, color: "#3A4654" })}
-        <div class="fwshare">${upFrom(r.cor, r.att, r.allCor, r.allAtt)}<b>About ${w}% of the exam</b><small>How much of the real test comes from this area (exam outline)</small>
-          <span class="fwbar" role="img" aria-label="About ${w}% of the exam"><i style="width:${Math.max(2, Math.min(100, w))}%"></i></span></div></div>
+        <div class="fwshare">${upFrom(r.cor, r.att, r.allCor, r.allAtt)}<b>About ${w}% of ${OF}</b><small>How much of the real test comes from this area (exam outline)</small>
+          <span class="fwbar" role="img" aria-label="About ${w}% of ${OF}"><i style="width:${Math.max(2, Math.min(100, w))}%"></i></span></div></div>
       <p class="fwwhy">${reason}</p>
       <div class="fwhrow"><h3 class="fwh">Your scores by area</h3><button type="button" class="fwinfo" aria-expanded="false" aria-controls="fwkey" aria-label="How to read these charts">i</button></div>
       ${KEY()}
@@ -166,7 +166,7 @@
     }
     // 2. Missed something big: the top practice priority isn't in the set
     const top = tasks.find((x) => x.att >= JUDGE && x.p != null && (x.p < 0.9 || x.rl > 0));
-    if (top && !picked.has(top.key)) pick.push(say("add|" + top.key, `<b>${esc(top.name)}</b> is about ${top.w}% of the exam${top.rl ? ` and has ${top.rl} of your misses` : ` and you're at ${pc(top)}%`}. Might be worth adding?`,
+    if (top && !picked.has(top.key)) pick.push(say("add|" + top.key, `<b>${esc(top.name)}</b> is about ${top.w}% of ${OF}${top.rl ? ` and has ${top.rl} of your misses` : ` and you're at ${pc(top)}%`}. Might be worth adding?`,
       `<button type="button" class="fwcact" data-add="task|${esc(top.key)}">Add it</button>`));
     // 3. Picked something already strong while a weaker area is left out
     const strong = [...picked].map(tOf).filter((x) => x && x.att >= JUDGE && x.p != null && x.p >= 0.9 && !x.rl).sort((a, b) => b.p - a.p)[0];
@@ -222,7 +222,7 @@
         <small class="fts">${pc == null ? "Not tried" : `${x.cor} of ${x.att}${early ? " · early" : ""}`}</small></div>`); }).join("")}</div>`;
     return `<div class="fwgrid">${g.map((x) => {
       const pc = x.att ? x.cor / x.att * 100 : null;
-      const share = by === "domain" ? (dW[x.key] != null ? `${dW[x.key]}% of exam` : "") : `${weightOf(x.key, x.total, QS.length)}% of exam`;
+      const share = by === "domain" ? (dW[x.key] != null ? `${dW[x.key]}% of ${OFS}` : "") : `${weightOf(x.key, x.total, QS.length)}% of ${OFS}`;
       return btn(x, pc == null ? null : Math.round(pc), ring(pc, by === "domain" ? `${x.key}. ${x.name}` : x.name, (x.att ? `${x.att} tried · ` : "Not tried · ") + share, { hl: isHl(x.key), early: x.att > 0 && x.att < MIN_ATT, color: BYCOLOR[by], deco: true }));
     }).join("")}</div>`;
   }
@@ -274,7 +274,7 @@
       return `<button type="button" class="fcrow ${on ? "on" : ""}" data-s="${esc(k)}" role="checkbox" aria-checked="${on}">
         <span class="fcbox" aria-hidden="true">${on ? "✓" : ""}</span>
         <span class="fcname"><b>${esc(by === "domain" ? `${x.key}. ${x.name}` : x.name)}</b>${isSug ? "<i>Suggested</i>" : ""}
-          <small>${pc == null ? "Not tried yet" : `${pc}% right`} · about ${x.w}% of exam${n ? "" : " · no sample questions yet"}</small></span>
+          <small>${pc == null ? "Not tried yet" : `${pc}% right`} · about ${x.w}% of ${OFS}${n ? "" : " · no sample questions yet"}</small></span>
         <span class="fcpri" title="Practice priority">#${i + 1}</span></button>`;
     }).join("");
     return `<div class="scrim fwscrim"><div class="dialog fwdlg" role="dialog" aria-modal="true" aria-labelledby="fwT">
